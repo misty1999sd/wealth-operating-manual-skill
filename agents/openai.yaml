@@ -1,0 +1,4 @@
+interface:
+  display_name: "Wealth Operating Manual"
+  short_description: "Run an annual Wealth Day audit and build a 1-page personal investing Operating Manual with Zero Audit, Decision Cards, Crash Letter, and XIRR/valuation math"
+  default_prompt: "Use $wealth-operating-manual to walk me through Wealth Day, audit my balance sheet and ruin risks, and generate my 1-page Operating Manual."
