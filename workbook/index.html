@@ -1,0 +1,2624 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wealth Day · 一页财富操作手册工作簿</title>
+  <style>
+    :root {
+      --canvas: #FFFFFF;
+      --surface: #F5F5F7;
+      --surface-hover: #ECECEF;
+      --border: rgba(17, 17, 17, 0.09);
+      --border-strong: rgba(17, 17, 17, 0.18);
+      --ink-1: #111111;
+      --ink-2: rgba(17, 17, 17, 0.56);
+      --ink-3: rgba(17, 17, 17, 0.36);
+      --accent: #C85020;
+      --accent-soft: rgba(200, 80, 32, 0.08);
+      --accent-border: rgba(200, 80, 32, 0.28);
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
+      --font-mono: "SF Mono", "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--canvas);
+      color: var(--ink-1);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Top Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 0 32px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--ink-1);
+      white-space: nowrap;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--ink-2);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .seg-control {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 2px;
+    }
+
+    .seg-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--ink-2);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 5px 10px;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: background 180ms var(--ease), color 180ms var(--ease);
+    }
+
+    .seg-btn[aria-pressed="true"],
+    .seg-btn.active {
+      background: var(--canvas);
+      color: var(--ink-1);
+      box-shadow: 0 1px 2px rgba(17, 17, 17, 0.08);
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--canvas);
+      color: var(--ink-1);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 7px 13px;
+      border-radius: 7px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: background 160ms var(--ease), border-color 160ms var(--ease), transform 120ms var(--ease), color 160ms var(--ease);
+    }
+
+    .btn:hover {
+      background: var(--surface);
+      border-color: rgba(17, 17, 17, 0.28);
+    }
+
+    .btn:active {
+      transform: scale(0.985);
+    }
+
+    .btn-primary {
+      background: var(--ink-1);
+      border-color: var(--ink-1);
+      color: #FFFFFF;
+    }
+
+    .btn-primary:hover {
+      background: #262626;
+      border-color: #262626;
+      color: #FFFFFF;
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+    }
+
+    .btn-accent:hover {
+      background: #B3451A;
+      border-color: #B3451A;
+      color: #FFFFFF;
+    }
+
+    .btn-ghost {
+      border-color: var(--border);
+      background: var(--surface);
+      color: var(--ink-1);
+      padding: 5px 10px;
+      font-size: 12px;
+    }
+
+    .btn-ghost:hover {
+      background: var(--surface-hover);
+      color: var(--ink-1);
+      border-color: var(--border-strong);
+    }
+
+    /* Main 2-Column Editorial Workspace */
+    .workspace {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 24px 32px 48px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 400px;
+      gap: 40px;
+      align-items: start;
+    }
+
+    /* Left Pane: Tabs & Flat Ledger Tables */
+    .tab-bar {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
+      overflow-x: auto;
+    }
+
+    .tab-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--ink-2);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 500;
+      padding: 0 0 12px;
+      position: relative;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 180ms var(--ease);
+    }
+
+    .tab-btn:hover {
+      color: var(--ink-1);
+    }
+
+    .tab-btn.active {
+      color: var(--ink-1);
+      font-weight: 600;
+    }
+
+    .tab-btn.active::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 2px;
+      background: var(--accent);
+      border-radius: 1px;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    .section-block {
+      margin-bottom: 32px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .section-title {
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--ink-1);
+      margin: 0;
+    }
+
+    .section-hint {
+      font-size: 12px;
+      color: var(--ink-2);
+      margin: 0;
+    }
+
+    /* Clean Hairline Tables */
+    .ledger-table {
+      width: 100%;
+      border-collapse: collapse;
+      border-top: 1px solid var(--border-strong);
+      border-bottom: 1px solid var(--border-strong);
+      background: var(--canvas);
+    }
+
+    .ledger-table th {
+      text-align: left;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink-2);
+      background: var(--surface);
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border);
+      letter-spacing: 0.01em;
+    }
+
+    .ledger-table th.num,
+    .ledger-table td.num {
+      text-align: right;
+    }
+
+    .ledger-table td {
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+      color: var(--ink-1);
+    }
+
+    .ledger-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .ledger-table tr.subtotal-row td {
+      background: var(--surface);
+      font-weight: 600;
+      border-top: 1px solid var(--border-strong);
+    }
+
+    .field-label {
+      font-weight: 500;
+      color: var(--ink-1);
+    }
+
+    .field-note {
+      font-size: 12px;
+      color: var(--ink-2);
+    }
+
+    .cell-input,
+    .cell-select {
+      width: 100%;
+      font-family: inherit;
+      font-size: 13.5px;
+      color: var(--ink-1);
+      background: var(--surface);
+      border: 1px solid transparent;
+      border-radius: 6px;
+      padding: 6px 10px;
+      outline: none;
+      transition: background 150ms var(--ease), border-color 150ms var(--ease);
+    }
+
+    .cell-input.num-input {
+      font-family: var(--font-mono);
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cell-input:hover,
+    .cell-select:hover {
+      background: var(--surface-hover);
+    }
+
+    .cell-input:focus,
+    .cell-select:focus {
+      background: var(--canvas);
+      border-color: var(--accent);
+    }
+
+    .cell-textarea {
+      width: 100%;
+      font-family: inherit;
+      font-size: 13.5px;
+      line-height: 1.65;
+      color: var(--ink-1);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      resize: vertical;
+      outline: none;
+      transition: background 150ms var(--ease), border-color 150ms var(--ease);
+    }
+
+    .cell-textarea:focus {
+      background: var(--canvas);
+      border-color: var(--accent);
+    }
+
+    /* Debt high-APR tag */
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 4px;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tag-alert {
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+    }
+
+    .tag-muted {
+      color: var(--ink-2);
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .tag-pass {
+      color: var(--ink-1);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+    }
+
+    .row-del {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--ink-3);
+      font-size: 16px;
+      line-height: 1;
+      padding: 4px 6px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: color 150ms var(--ease), background 150ms var(--ease);
+    }
+
+    .row-del:hover {
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .table-foot-action {
+      margin-top: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    /* Honest Mirror 3-way choice buttons */
+    .mirror-choices {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .mirror-opt {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--canvas);
+      color: var(--ink-2);
+      font-family: inherit;
+      font-size: 12px;
+      line-height: 1.3;
+      padding: 7px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      text-align: left;
+      transition: border-color 160ms var(--ease), background 160ms var(--ease), color 160ms var(--ease);
+    }
+
+    .mirror-opt:hover {
+      border-color: var(--border-strong);
+      color: var(--ink-1);
+    }
+
+    .mirror-opt.selected {
+      background: var(--ink-1);
+      border-color: var(--ink-1);
+      color: #FFFFFF;
+    }
+
+    .mirror-opt.selected-warn {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+    }
+
+    .mirror-pts {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      margin-right: 4px;
+      opacity: 0.72;
+    }
+
+    /* Right Sticky Live Summary Panel (Single flat surface, zero nested cards) */
+    .summary-rail {
+      position: sticky;
+      top: 80px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 22px;
+      color: var(--ink-1);
+    }
+
+    .rail-status {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .rail-hero {
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .rail-eyebrow {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--ink-2);
+      margin-bottom: 4px;
+    }
+
+    .hero-value {
+      font-size: 36px;
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      color: var(--ink-1);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hero-sub {
+      margin-top: 6px;
+      font-size: 12px;
+      color: var(--ink-2);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .progress-track {
+      margin-top: 10px;
+      height: 5px;
+      background: rgba(17, 17, 17, 0.08);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 99px;
+      transition: width 260ms var(--ease);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .kpi-cell {
+      padding: 10px 0;
+    }
+
+    .kpi-cell:nth-child(odd) {
+      padding-right: 14px;
+      border-right: 1px solid var(--border);
+    }
+
+    .kpi-cell:nth-child(even) {
+      padding-left: 14px;
+    }
+
+    .kpi-cell:nth-child(1),
+    .kpi-cell:nth-child(2) {
+      border-bottom: 1px solid var(--border);
+    }
+
+    .kpi-label {
+      font-size: 11.5px;
+      color: var(--ink-2);
+      margin-bottom: 3px;
+    }
+
+    .kpi-num {
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--ink-1);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpi-num.accent {
+      color: var(--accent);
+    }
+
+    .rail-section {
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .rail-section-title {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink-2);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .flag-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .flag-item {
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: var(--ink-1);
+      padding-left: 11px;
+      border-left: 2px solid var(--accent);
+    }
+
+    .flag-item strong {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .flag-clear {
+      font-size: 12.5px;
+      color: var(--ink-2);
+      padding-left: 11px;
+      border-left: 2px solid var(--ink-1);
+    }
+
+    .split-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 12.5px;
+      padding: 4px 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .split-row span:first-child {
+      color: var(--ink-2);
+    }
+
+    .split-row span:last-child {
+      font-weight: 600;
+      color: var(--ink-1);
+    }
+
+    .rail-actions {
+      padding-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .rail-actions-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .toast {
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--accent);
+      min-height: 16px;
+      text-align: center;
+      font-weight: 500;
+    }
+
+    /* Tab 4: 1-Page Manual Preview Sheet */
+    .manual-sheet {
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 28px 32px;
+      background: var(--canvas);
+    }
+
+    .manual-sheet-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding-bottom: 14px;
+      border-bottom: 2px solid var(--ink-1);
+      margin-bottom: 18px;
+    }
+
+    .manual-sheet-head h2 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    .manual-meta {
+      font-size: 12px;
+      color: var(--ink-2);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .manual-rule-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px 28px;
+      margin-bottom: 20px;
+    }
+
+    .manual-item {
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+    }
+
+    .manual-item-k {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-2);
+      margin-bottom: 4px;
+    }
+
+    .manual-item-v {
+      font-size: 13.5px;
+      color: var(--ink-1);
+      line-height: 1.5;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .manual-letter-box {
+      border-top: 1px solid var(--border-strong);
+      padding-top: 14px;
+      margin-top: 16px;
+    }
+
+    .manual-letter-text {
+      white-space: pre-wrap;
+      font-size: 13px;
+      line-height: 1.65;
+      color: var(--ink-1);
+      margin: 8px 0 0;
+    }
+
+    /* Hidden file input */
+    #importFileInput {
+      display: none;
+    }
+
+    /* Print-Only 1-Page Manual Container */
+    .print-only-sheet {
+      display: none;
+    }
+
+    @media (max-width: 1080px) {
+      .workspace {
+        grid-template-columns: 1fr;
+        gap: 28px;
+        padding: 20px 20px 48px;
+      }
+      .summary-rail {
+        position: static;
+      }
+      .topbar-inner {
+        padding: 0 20px;
+      }
+      .brand-sub {
+        display: none;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .mirror-choices {
+        grid-template-columns: 1fr;
+      }
+      .manual-rule-grid {
+        grid-template-columns: 1fr;
+      }
+      .topbar-actions .btn-hide-sm {
+        display: none;
+      }
+    }
+
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 14mm 15mm;
+      }
+      body {
+        background: #FFFFFF;
+        color: #111111;
+        font-size: 11px;
+        line-height: 1.45;
+      }
+      .topbar,
+      .workspace {
+        display: none !important;
+      }
+      .print-only-sheet {
+        display: block !important;
+      }
+      .print-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        border-bottom: 2px solid #111111;
+        padding-bottom: 8px;
+        margin-bottom: 12px;
+      }
+      .print-head h1 {
+        font-size: 18px;
+        margin: 0;
+        letter-spacing: -0.02em;
+      }
+      .print-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        border: 1px solid rgba(17, 17, 17, 0.2);
+        margin-bottom: 12px;
+      }
+      .print-kpi {
+        padding: 8px 10px;
+        border-right: 1px solid rgba(17, 17, 17, 0.14);
+      }
+      .print-kpi:last-child {
+        border-right: none;
+      }
+      .print-kpi-l {
+        font-size: 9.5px;
+        color: #555555;
+      }
+      .print-kpi-v {
+        font-size: 14px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+      }
+      .print-sec {
+        margin-bottom: 10px;
+        page-break-inside: avoid;
+      }
+      .print-sec h2 {
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+        margin: 0 0 5px;
+        padding-bottom: 3px;
+        border-bottom: 1px solid rgba(17, 17, 17, 0.16);
+      }
+      .print-list {
+        margin: 0;
+        padding-left: 16px;
+      }
+      .print-list li {
+        margin-bottom: 3px;
+      }
+      .print-letter {
+        border: 1px solid rgba(17, 17, 17, 0.22);
+        padding: 10px 12px;
+        white-space: pre-wrap;
+        font-size: 10.5px;
+        line-height: 1.5;
+      }
+      .print-sign {
+        margin-top: 12px;
+        display: flex;
+        justify-content: space-between;
+        font-size: 10px;
+        color: #555555;
+        border-top: 1px solid rgba(17, 17, 17, 0.16);
+        padding-top: 8px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-title">Wealth Day</span>
+        <span class="brand-sub" data-i18n="brandSub">一页财富操作手册 · 100% 本地离线工作簿</span>
+      </div>
+      <div class="topbar-actions">
+        <div class="seg-control" role="group" aria-label="Language">
+          <button type="button" class="seg-btn active" id="langZhBtn" aria-pressed="true">中文</button>
+          <button type="button" class="seg-btn" id="langEnBtn" aria-pressed="false">EN</button>
+        </div>
+        <button type="button" class="btn btn-hide-sm" id="btnLoadAlex" data-i18n="loadAlex">载入 Alex 示例</button>
+        <button type="button" class="btn btn-hide-sm" id="btnResetBlank" data-i18n="resetBlank">清空</button>
+        <button type="button" class="btn btn-primary" id="btnPrint" data-i18n="printPdf">打印 1 页 PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- Left Column: Structured Tables -->
+    <section class="editor-column">
+      <nav class="tab-bar" role="tablist">
+        <button type="button" class="tab-btn active" role="tab" data-tab="balance" aria-selected="true" data-i18n="tabBalance">1. 资产与负债</button>
+        <button type="button" class="tab-btn" role="tab" data-tab="audit" aria-selected="false" data-i18n="tabAudit">2. 零审核与自测镜</button>
+        <button type="button" class="tab-btn" role="tab" data-tab="valuation" aria-selected="false" data-i18n="tabValuation">3. 反向估值与决策卡</button>
+        <button type="button" class="tab-btn" role="tab" data-tab="manual" aria-selected="false" data-i18n="tabManual">4. 一页手册与暴跌信</button>
+      </nav>
+
+      <!-- TAB 1: Balance Sheet & Debts -->
+      <div class="tab-panel active" id="panel-balance">
+        <div class="section-block">
+          <div class="section-head">
+            <h2 class="section-title" data-i18n="secProfileTitle">基础收支与自由目标</h2>
+            <p class="section-hint" data-i18n="secProfileHint">所有数据仅保存在本机浏览器，零联网上传</p>
+          </div>
+          <table class="ledger-table">
+            <thead>
+              <tr>
+                <th style="width: 36%;" data-i18n="colField">项目</th>
+                <th style="width: 28%;" class="num" data-i18n="colValue">数值</th>
+                <th data-i18n="colNote">口径说明</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="field-label" data-i18n="fName">档案名称</td>
+                <td><input type="text" class="cell-input" id="in-name" /></td>
+                <td class="field-note" data-i18n="nName">打印在一页操作手册页眉</td>
+              </tr>
+              <tr>
+                <td class="field-label" data-i18n="fCurrency">计价币种</td>
+                <td>
+                  <select class="cell-select" id="in-currency">
+                    <option value="USD">USD</option>
+                    <option value="CNY">CNY</option>
+                    <option value="HKD">HKD</option>
+                    <option value="EUR">EUR</option>
+                    <option value="GBP">GBP</option>
+                    <option value="JPY">JPY</option>
+                  </select>
+                </td>
+                <td class="field-note" data-i18n="nCurrency">统一折算为单一记账货币</td>
+              </tr>
+              <tr>
+                <td class="field-label" data-i18n="fTakeHome">税后月到手收入</td>
+                <td><input type="number" min="0" step="100" class="cell-input num-input" id="in-takeHome" /></td>
+                <td class="field-note" data-i18n="nTakeHome">不含税前自动扣缴养老金</td>
+              </tr>
+              <tr>
+                <td class="field-label" data-i18n="fSpend">近 3 月真实月均支出</td>
+                <td><input type="number" min="1" step="100" class="cell-input num-input" id="in-spend" /></td>
+                <td class="field-note" data-i18n="nSpend">含房租、房贷、餐饮、订阅全部流出</td>
+              </tr>
+              <tr>
+                <td class="field-label" data-i18n="fYears">目标自由年数（Enough）</td>
+                <td><input type="number" min="1" max="50" step="1" class="cell-input num-input" id="in-yearsFreedom" /></td>
+                <td class="field-note" data-i18n="nYears">如 5 / 10 / 15 年自由支出</td>
+              </tr>
+              <tr>
+                <td class="field-label" data-i18n="fRunwayTarget">现金跑道目标（月）</td>
+                <td><input type="number" min="1" max="36" step="1" class="cell-input num-input" id="in-runwayTarget" /></td>
+                <td class="field-note" data-i18n="nRunwayTarget">稳定收入建议 3–4 月，单收入或波动建议 6 月</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="section-block">
+          <div class="section-head">
+            <h2 class="section-title" data-i18n="secAssetsTitle">资产负债表 · 资产端</h2>
+            <p class="section-hint" data-i18n="secAssetsHint">按真实流动性拆成 4 栏</p>
+          </div>
+          <table class="ledger-table">
+            <thead>
+              <tr>
+                <th style="width: 36%;" data-i18n="colAssetItem">资产类别</th>
+                <th style="width: 28%;" class="num" data-i18n="colAmount">当前金额</th>
+                <th data-i18n="colNote">口径说明</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="field-label" data-i18n="fCash">7 天内可动用现金</td>
+                <td><input type="number" min="0" step="100" class="cell-input num-input" id="in-cash" /></td>
+                <td class="field-note" data-i18n="nCash">活期、货币基金、高息储蓄（不含股票）</td>
+              </tr>
+              <tr>
+                <td class="field-label" data-i18n="fTaxable">流动股票 / 基金账户</td>
+                <td><input type="number" min="0" step="100" class="cell-input num-input" id="in-taxable" /></td>
+                <td class="field-note" data-i18n="nTaxable">可随时变现的券商股票与 ETF</td>
+              </tr>
+              <tr>
+                <td class="field-label" data-i18n="fLocked">锁定养老 / 长期账户</td>
+                <td><input type="number" min="0" step="100" class="cell-input num-input" id="in-locked" /></td>
+                <td class="field-note" data-i18n="nLocked">401(k)、IRA、个人养老金等</td>
+              </tr>
+              <tr>
+                <td class="field-label" data-i18n="fOther">其他可变现资产估值</td>
+                <td><input type="number" min="0" step="100" class="cell-input num-input" id="in-other" /></td>
+                <td class="field-note" data-i18n="nOther">按现实二手变现价估，不按购入价</td>
+              </tr>
+              <tr class="subtotal-row">
+                <td data-i18n="totalAssets">总资产合计</td>
+                <td class="num tabular" id="cell-totalAssets">—</td>
+                <td class="field-note" id="cell-investableNote">—</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="section-block">
+          <div class="section-head">
+            <h2 class="section-title" data-i18n="secDebtsTitle">资产负债表 · 负债端</h2>
+            <p class="section-hint" data-i18n="secDebtsHint">年化利率 ≥ 10% 自动触发零审核红灯</p>
+          </div>
+          <table class="ledger-table">
+            <thead>
+              <tr>
+                <th style="width: 34%;" data-i18n="colDebtName">负债名称</th>
+                <th style="width: 24%;" class="num" data-i18n="colDebtBal">当前余额</th>
+                <th style="width: 18%;" class="num" data-i18n="colDebtApr">年化利率 %</th>
+                <th style="width: 16%;" data-i18n="colDebtFlag">风险标注</th>
+                <th style="width: 8%;"></th>
+              </tr>
+            </thead>
+            <tbody id="debtsBody"></tbody>
+            <tfoot>
+              <tr class="subtotal-row">
+                <td data-i18n="totalDebts">总负债合计</td>
+                <td class="num tabular" id="cell-totalDebts">—</td>
+                <td colspan="3" class="field-note" id="cell-highDebtNote">—</td>
+              </tr>
+            </tfoot>
+          </table>
+          <div class="table-foot-action">
+            <button type="button" class="btn" id="btnAddDebt" data-i18n="addDebt">+ 添加一项负债</button>
+            <span class="field-note" data-i18n="highAprCutoffNote">高息警戒线默认 10% APR</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: Zero Audit & Honest Mirror -->
+      <div class="tab-panel" id="panel-audit">
+        <div class="section-block">
+          <div class="section-head">
+            <h2 class="section-title" data-i18n="secZeroTitle">零审核（Zero Audit）防归零排查</h2>
+            <p class="section-hint" data-i18n="secZeroHint">先封堵永久出局的风险，再讨论收益率</p>
+          </div>
+          <table class="ledger-table">
+            <thead>
+              <tr>
+                <th style="width: 38%;" data-i18n="colCheckItem">排查项</th>
+                <th style="width: 28%;" class="num" data-i18n="colValue">当前状态 / 金额</th>
+                <th data-i18n="colNote">防归零标准</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="field-label" data-i18n="fMargin">是否使用融资杠杆或期权</td>
+                <td>
+                  <div class="seg-control" style="width: 100%; justify-content: stretch;">
+                    <button type="button" class="seg-btn" id="marginNoBtn" style="flex: 1;" data-i18n="optNo">否</button>
+                    <button type="button" class="seg-btn" id="marginYesBtn" style="flex: 1;" data-i18n="optYes">是</button>
+                  </div>
+                </td>
+                <td class="field-note" data-i18n="nMargin">-50% 暴跌中杠杆会直接强制平仓</td>
+              </tr>
+              <tr>
+                <td class="field-label" data-i18n="fLargestStock">单一最大个股持仓金额</td>
+                <td><input type="number" min="0" step="100" class="cell-input num-input" id="in-largestStock" /></td>
+                <td class="field-note" data-i18n="nLargestStock">单票建议 ≤ 卫星单票上限（默认 5%）</td>
+              </tr>
+              <tr>
+                <td class="field-label" data-i18n="fEmployerStock">所在公司股票持仓金额</td>
+                <td><input type="number" min="0" step="100" class="cell-input num-input" id="in-employerStock" /></td>
+                <td class="field-note" data-i18n="nEmployerStock">超过 10% 会与工资收入双重共振</td>
+              </tr>
+              <tr>
+                <td class="field-label" data-i18n="fNearTerm">5 年内刚需资金放在股市中</td>
+                <td><input type="number" min="0" step="100" class="cell-input num-input" id="in-nearTerm" /></td>
+                <td class="field-note" data-i18n="nNearTerm">买房首付、学费等短期钱必须移出股市</td>
+              </tr>
+              <tr>
+                <td class="field-label" data-i18n="fSleeveCap">个股卫星仓上限 % / 单票上限 %</td>
+                <td>
+                  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px;">
+                    <input type="number" min="0" max="50" step="1" class="cell-input num-input" id="in-sleevePct" title="Sleeve %" />
+                    <input type="number" min="0" max="25" step="1" class="cell-input num-input" id="in-singlePct" title="Single Pick %" />
+                  </div>
+                </td>
+                <td class="field-note" data-i18n="nSleeveCap">默认 15% / 5%；纯指数型自动归零</td>
+              </tr>
+              <tr>
+                <td class="field-label" data-i18n="fForcedRisk">我最可能被迫低点卖出的场景</td>
+                <td colspan="2"><input type="text" class="cell-input" id="in-forcedRisk" /></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="section-block">
+          <div class="section-head">
+            <h2 class="section-title" data-i18n="secMirrorTitle">6 题诚实自测镜（点选 0 / 1 / 2 分）</h2>
+            <p class="section-hint" id="mirrorScoreHint">—</p>
+          </div>
+          <table class="ledger-table">
+            <thead>
+              <tr>
+                <th style="width: 34%;" data-i18n="colMirrorQ">行为与能力问题</th>
+                <th data-i18n="colMirrorChoice">选择最符合过去真实记录的一项</th>
+              </tr>
+            </thead>
+            <tbody id="mirrorBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TAB 3: Reverse Valuation & Decision Card -->
+      <div class="tab-panel" id="panel-valuation">
+        <div class="section-block">
+          <div class="section-head">
+            <h2 class="section-title" data-i18n="secValTitle">反向估值压力测试（好公司 ≠ 好买点）</h2>
+            <button type="button" class="btn btn-ghost" id="btnCompanyX" data-i18n="loadCompanyX">载入 Company X（50x → 20x）</button>
+          </div>
+          <table class="ledger-table">
+            <thead>
+              <tr>
+                <th style="width: 38%;" data-i18n="colValParam">估值假设</th>
+                <th style="width: 24%;" class="num" data-i18n="colValue">输入值</th>
+                <th data-i18n="colValResult">实时测算结论</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="field-label" data-i18n="vEntryPe">买入市盈率（Entry P/E）</td>
+                <td><input type="number" min="1" step="1" class="cell-input num-input" id="val-entryPe" value="50" /></td>
+                <td class="field-note tabular" id="val-out-drag">—</td>
+              </tr>
+              <tr>
+                <td class="field-label" data-i18n="vExitPe">退出市盈率（Exit P/E）</td>
+                <td><input type="number" min="1" step="1" class="cell-input num-input" id="val-exitPe" value="20" /></td>
+                <td class="field-note tabular" id="val-out-annDrag">—</td>
+              </tr>
+              <tr>
+                <td class="field-label" data-i18n="vYears">持有年限（Years）</td>
+                <td><input type="number" min="1" max="40" step="1" class="cell-input num-input" id="val-years" value="10" /></td>
+                <td class="field-note tabular" id="val-out-reqMult">—</td>
+              </tr>
+              <tr>
+                <td class="field-label" data-i18n="vTargetCagr">目标年化回报 %</td>
+                <td><input type="number" min="1" max="50" step="0.5" class="cell-input num-input" id="val-targetCagr" value="10" /></td>
+                <td class="field-label tabular" id="val-out-reqEps">—</td>
+              </tr>
+              <tr>
+                <td class="field-label" data-i18n="vExpectedEps">你实际预期的利润年化增速 %</td>
+                <td><input type="number" min="-20" max="80" step="0.5" class="cell-input num-input" id="val-expectedEps" value="12" /></td>
+                <td class="field-label tabular" id="val-out-implied">—</td>
+              </tr>
+              <tr class="subtotal-row">
+                <td data-i18n="vVerdictLabel">估值压缩判定</td>
+                <td colspan="2" id="val-out-verdict">—</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="section-block">
+          <div class="section-head">
+            <h2 class="section-title" data-i18n="secCardTitle">「无决策卡，不买入」个股决策卡（可选）</h2>
+            <p class="section-hint" data-i18n="secCardHint">填完会自动附在复制给 AI 的 Markdown 中</p>
+          </div>
+          <table class="ledger-table">
+            <thead>
+              <tr>
+                <th style="width: 32%;" data-i18n="colCardField">决策卡字段</th>
+                <th data-i18n="colCardValue">买入前白纸黑字写清楚</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="field-label" data-i18n="cTicker">标的代码 / 名称</td>
+                <td><input type="text" class="cell-input" id="card-ticker" /></td>
+              </tr>
+              <tr>
+                <td class="field-label" data-i18n="cMoat">商业模式与护城河（一句大白话）</td>
+                <td><input type="text" class="cell-input" id="card-moat" /></td>
+              </tr>
+              <tr>
+                <td class="field-label" data-i18n="cBear">未来 5 年最大证伪风险（Bear Case）</td>
+                <td><input type="text" class="cell-input" id="card-bear" /></td>
+              </tr>
+              <tr>
+                <td class="field-label" data-i18n="cSell">基于基本面的明确卖出触发条件</td>
+                <td><input type="text" class="cell-input" id="card-sell" /></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TAB 4: 1-Page Operating Manual & Sealed Crash Letter -->
+      <div class="tab-panel" id="panel-manual">
+        <div class="section-block">
+          <div class="section-head">
+            <h2 class="section-title" data-i18n="secManualPreview">一页财富操作手册 · 实时预览</h2>
+            <p class="section-hint" data-i18n="secManualHint">点击右上角「打印 1 页 PDF」可输出干净 A4 单页</p>
+          </div>
+          <div class="manual-sheet" id="manualPreview"></div>
+        </div>
+
+        <div class="section-block">
+          <div class="section-head">
+            <h2 class="section-title" data-i18n="secLetterEdit">自定义你的「封存暴跌信」</h2>
+            <button type="button" class="btn btn-ghost" id="btnResetLetter" data-i18n="resetLetter">按当前数字重新生成</button>
+          </div>
+          <textarea class="cell-textarea" id="in-crashLetter" rows="7"></textarea>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Column: Sticky Live Ledger -->
+    <aside class="summary-rail" aria-label="Live Audit Summary">
+      <div class="rail-status">
+        <span class="tag" id="rail-statusTag">—</span>
+        <span class="field-note tabular" id="rail-archetype">—</span>
+      </div>
+
+      <div class="rail-hero">
+        <div class="rail-eyebrow" data-i18n="heroFreedomLabel">流动自由月数（现金 + 流动投资 ÷ 月支出）</div>
+        <div class="hero-value" id="rail-freedom">—</div>
+        <div class="hero-sub">
+          <span id="rail-enoughLabel">—</span>
+          <span id="rail-enoughPct">—</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="rail-progressBar" style="width: 0%;"></div>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-cell">
+          <div class="kpi-label" data-i18n="kpiNetWorth">净资产</div>
+          <div class="kpi-num" id="rail-netWorth">—</div>
+        </div>
+        <div class="kpi-cell">
+          <div class="kpi-label" data-i18n="kpiRunway">现金跑道</div>
+          <div class="kpi-num" id="rail-runway">—</div>
+        </div>
+        <div class="kpi-cell">
+          <div class="kpi-label" data-i18n="kpiSavings">真实储蓄率</div>
+          <div class="kpi-num" id="rail-savings">—</div>
+        </div>
+        <div class="kpi-cell">
+          <div class="kpi-label" data-i18n="kpiCrash">-50% 账面暴跌</div>
+          <div class="kpi-num accent" id="rail-crash">—</div>
+        </div>
+      </div>
+
+      <div class="rail-section">
+        <div class="rail-section-title">
+          <span data-i18n="railZeroTitle">零审核优先指令</span>
+          <span class="tabular" id="rail-flagCount">—</span>
+        </div>
+        <ul class="flag-list" id="rail-flags"></ul>
+      </div>
+
+      <div class="rail-section">
+        <div class="rail-section-title">
+          <span data-i18n="railBlueprintTitle">4 层发薪日自动化蓝图</span>
+          <span class="tabular" id="rail-mirrorScore">—</span>
+        </div>
+        <div class="split-row">
+          <span data-i18n="bpSleeveCap">个股卫星仓上限</span>
+          <span id="rail-sleeveCap">—</span>
+        </div>
+        <div class="split-row">
+          <span data-i18n="bpSingleCap">单票持仓上限</span>
+          <span id="rail-singleCap">—</span>
+        </div>
+        <div class="split-row">
+          <span data-i18n="bpCoreMonthly">发薪日核心宽基</span>
+          <span id="rail-coreMonthly">—</span>
+        </div>
+        <div class="split-row">
+          <span data-i18n="bpSleeveMonthly">发薪日卫星仓</span>
+          <span id="rail-sleeveMonthly">—</span>
+        </div>
+      </div>
+
+      <div class="rail-actions">
+        <button type="button" class="btn btn-accent" id="btnCopyMd" data-i18n="copyMd">复制 Markdown 表格给 AI</button>
+        <div class="rail-actions-row">
+          <button type="button" class="btn" id="btnExportJson" data-i18n="exportJson">导出 JSON</button>
+          <button type="button" class="btn" id="btnImportFile" data-i18n="importFile">导入 JSON / CSV</button>
+        </div>
+        <input type="file" id="importFileInput" accept=".json,.csv,application/json,text/csv" />
+        <div class="toast" id="toastMsg" aria-live="polite"></div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Printable Single-Page A4 Manual -->
+  <section class="print-only-sheet" id="printSheet"></section>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const STORAGE_KEY = 'wealth_operating_manual_workbook_v11';
+
+      const ALEX_DEFAULT = {
+        name: 'Alex (Hypothetical Example)',
+        currency: 'USD',
+        takeHomeMonthly: 4200,
+        actualSpendingMonthly: 3000,
+        preTaxRetirementMonthly: 0,
+        assets: {
+          cashReachableWithin7Days: 9000,
+          taxableInvestments: 6500,
+          lockedRetirement: 42000,
+          otherSellableAssetsResale: 13000,
+        },
+        debts: [
+          { name: 'Credit Card', balance: 3200, apr: 0.24 },
+          { name: 'Car Loan', balance: 11000, apr: 0.06 },
+        ],
+        positions: {
+          largestSingleStockValue: 4000,
+          employerStockValue: 0,
+          usesMarginOrUnfamiliarOptions: false,
+          nearTermCashInStocks5Yr: 0,
+        },
+        targets: {
+          yearsOfFreedom: 10,
+          runwayMonthsTarget: 4,
+          highInterestDebtThresholdApr: 0.10,
+          maxSingleStockOverallPct: 0.10,
+          sleeveCapPct: 0.15,
+          sleeveSinglePickCapPct: 0.05,
+        },
+        mirrorAnswers: {
+          beatIndex3YrAfterCosts: 1,
+          lastBigDropAction: 1,
+          hoursPerWeekStudyingBusinesses: 1,
+          oneSentenceSellReasonForAll: 1,
+          explainEconomicsAndMoat: 2,
+          priceCheckFrequency: 1,
+        },
+        forcedSaleRisk: '',
+        decisionCard: { ticker: '', moat: '', bear: '', sell: '' },
+        crashLetterCustom: '',
+      };
+
+      const BLANK_DEFAULT = {
+        name: 'My Wealth Day',
+        currency: 'CNY',
+        takeHomeMonthly: 20000,
+        actualSpendingMonthly: 12000,
+        preTaxRetirementMonthly: 0,
+        assets: {
+          cashReachableWithin7Days: 0,
+          taxableInvestments: 0,
+          lockedRetirement: 0,
+          otherSellableAssetsResale: 0,
+        },
+        debts: [],
+        positions: {
+          largestSingleStockValue: 0,
+          employerStockValue: 0,
+          usesMarginOrUnfamiliarOptions: false,
+          nearTermCashInStocks5Yr: 0,
+        },
+        targets: {
+          yearsOfFreedom: 10,
+          runwayMonthsTarget: 6,
+          highInterestDebtThresholdApr: 0.10,
+          maxSingleStockOverallPct: 0.10,
+          sleeveCapPct: 0.15,
+          sleeveSinglePickCapPct: 0.05,
+        },
+        mirrorAnswers: {
+          beatIndex3YrAfterCosts: 0,
+          lastBigDropAction: 1,
+          hoursPerWeekStudyingBusinesses: 0,
+          oneSentenceSellReasonForAll: 0,
+          explainEconomicsAndMoat: 0,
+          priceCheckFrequency: 1,
+        },
+        forcedSaleRisk: '',
+        decisionCard: { ticker: '', moat: '', bear: '', sell: '' },
+        crashLetterCustom: '',
+      };
+
+      const MIRROR_QUESTIONS = [
+        {
+          key: 'beatIndex3YrAfterCosts',
+          zh: '1. 过去 ≥3 年自选股扣费跑赢指数？',
+          en: '1. Beat same-date index >=3 yrs after costs?',
+          optsZh: ['没有 / 不知', '大致持平', '明显跑赢'],
+          optsEn: ['No / Unknown', 'Roughly even', 'Clearly beat'],
+        },
+        {
+          key: 'lastBigDropAction',
+          zh: '2. 上一次市场大跌你实际做了什么？',
+          en: '2. Action during last major market drop?',
+          optsZh: ['恐慌卖出', '僵住 / 没进场', '按计划持有加仓'],
+          optsEn: ['Sold in fear', 'Froze / out', 'Held / bought'],
+          warnZero: true,
+        },
+        {
+          key: 'hoursPerWeekStudyingBusinesses',
+          zh: '3. 每周研究企业基本面小时数？',
+          en: '3. Hours/week studying businesses?',
+          optsZh: ['< 1 小时', '1–4 小时', '≥ 5 小时'],
+          optsEn: ['< 1 hr', '1–4 hrs', '>= 5 hrs'],
+        },
+        {
+          key: 'oneSentenceSellReasonForAll',
+          zh: '4. 每只持仓都有一句基本面卖出理由？',
+          en: '4. One-sentence sell trigger for every pick?',
+          optsZh: ['都不能', '部分能', '全部能'],
+          optsEn: ['None', 'Some', 'All picks'],
+        },
+        {
+          key: 'explainEconomicsAndMoat',
+          zh: '5. 能用大白话讲清赚钱逻辑和护城河？',
+          en: '5. Explain economics & moat plainly?',
+          optsZh: ['不能', '部分能', '全部能'],
+          optsEn: ['No', 'Partially', 'All holdings'],
+        },
+        {
+          key: 'priceCheckFrequency',
+          zh: '6. 多久看一次持仓行情价格？',
+          en: '6. How often do you check prices?',
+          optsZh: ['一天多次', '每天一次', '每周或更少'],
+          optsEn: ['Multi/day', 'Daily', 'Weekly or less'],
+        },
+      ];
+
+      const I18N = {
+        zh: {
+          brandSub: '一页财富操作手册 · 100% 本地离线工作簿',
+          loadAlex: '载入 Alex 示例',
+          resetBlank: '清空',
+          printPdf: '打印 1 页 PDF',
+          tabBalance: '1. 资产与负债',
+          tabAudit: '2. 零审核与自测镜',
+          tabValuation: '3. 反向估值与决策卡',
+          tabManual: '4. 一页手册与暴跌信',
+          secProfileTitle: '基础收支与自由目标',
+          secProfileHint: '所有数据仅保存在本机浏览器，零联网上传',
+          colField: '项目',
+          colValue: '数值',
+          colNote: '口径说明',
+          fName: '档案名称',
+          nName: '打印在一页操作手册页眉',
+          fCurrency: '计价币种',
+          nCurrency: '统一折算为单一记账货币',
+          fTakeHome: '税后月到手收入',
+          nTakeHome: '不含税前自动扣缴养老金',
+          fSpend: '近 3 月真实月均支出',
+          nSpend: '含房租、房贷、餐饮、订阅全部流出',
+          fYears: '目标自由年数（Enough）',
+          nYears: '如 5 / 10 / 15 年自由支出',
+          fRunwayTarget: '现金跑道目标（月）',
+          nRunwayTarget: '稳定收入建议 3–4 月，单收入或波动建议 6 月',
+          secAssetsTitle: '资产负债表 · 资产端',
+          secAssetsHint: '按真实流动性拆成 4 栏',
+          colAssetItem: '资产类别',
+          colAmount: '当前金额',
+          fCash: '7 天内可动用现金',
+          nCash: '活期、货币基金、高息储蓄（不含股票）',
+          fTaxable: '流动股票 / 基金账户',
+          nTaxable: '可随时变现的券商股票与 ETF',
+          fLocked: '锁定养老 / 长期账户',
+          nLocked: '401(k)、IRA、个人养老金等',
+          fOther: '其他可变现资产估值',
+          nOther: '按现实二手变现价估，不按购入价',
+          totalAssets: '总资产合计',
+          secDebtsTitle: '资产负债表 · 负债端',
+          secDebtsHint: '年化利率 ≥ 10% 自动触发零审核红灯',
+          colDebtName: '负债名称',
+          colDebtBal: '当前余额',
+          colDebtApr: '年化利率 %',
+          colDebtFlag: '风险标注',
+          totalDebts: '总负债合计',
+          addDebt: '+ 添加一项负债',
+          highAprCutoffNote: '高息警戒线默认 10% APR',
+          secZeroTitle: '零审核（Zero Audit）防归零排查',
+          secZeroHint: '先封堵永久出局的风险，再讨论收益率',
+          colCheckItem: '排查项',
+          fMargin: '是否使用融资杠杆或期权',
+          optNo: '否',
+          optYes: '是',
+          nMargin: '-50% 暴跌中杠杆会直接强制平仓',
+          fLargestStock: '单一最大个股持仓金额',
+          nLargestStock: '单票建议 ≤ 卫星单票上限（默认 5%）',
+          fEmployerStock: '所在公司股票持仓金额',
+          nEmployerStock: '超过 10% 会与工资收入双重共振',
+          fNearTerm: '5 年内刚需资金放在股市中',
+          nNearTerm: '买房首付、学费等短期钱必须移出股市',
+          fSleeveCap: '卫星仓上限 % / 单票上限 %',
+          nSleeveCap: '默认 15% / 5%；纯指数型自动归零',
+          fForcedRisk: '我最可能被迫低点卖出的场景',
+          secMirrorTitle: '6 题诚实自测镜（点选 0 / 1 / 2 分）',
+          colMirrorQ: '行为与能力问题',
+          colMirrorChoice: '选择最符合过去真实记录的一项',
+          secValTitle: '反向估值压力测试（好公司 ≠ 好买点）',
+          loadCompanyX: '载入 Company X（50x → 20x）',
+          colValParam: '估值假设',
+          colValResult: '实时测算结论',
+          vEntryPe: '买入市盈率（Entry P/E）',
+          vExitPe: '退出市盈率（Exit P/E）',
+          vYears: '持有年限（Years）',
+          vTargetCagr: '目标年化回报 %',
+          vExpectedEps: '你实际预期的利润年化增速 %',
+          vVerdictLabel: '估值压缩判定',
+          secCardTitle: '「无决策卡，不买入」个股决策卡（可选）',
+          secCardHint: '填完会自动附在复制给 AI 的 Markdown 中',
+          colCardField: '决策卡字段',
+          colCardValue: '买入前白纸黑字写清楚',
+          cTicker: '标的代码 / 名称',
+          cMoat: '商业模式与护城河（一句大白话）',
+          cBear: '未来 5 年最大证伪风险',
+          cSell: '基于基本面的明确卖出触发条件',
+          secManualPreview: '一页财富操作手册 · 实时预览',
+          secManualHint: '点击右上角「打印 1 页 PDF」可输出干净 A4 单页',
+          secLetterEdit: '自定义你的「封存暴跌信」',
+          resetLetter: '按当前数字重新生成',
+          heroFreedomLabel: '流动自由月数（现金 + 流动投资 ÷ 月支出）',
+          kpiNetWorth: '净资产',
+          kpiRunway: '现金跑道',
+          kpiSavings: '真实储蓄率',
+          kpiCrash: '-50% 账面暴跌',
+          railZeroTitle: '零审核优先指令',
+          railBlueprintTitle: '4 层发薪日自动化蓝图',
+          bpSleeveCap: '个股卫星仓上限',
+          bpSingleCap: '单票持仓上限',
+          bpCoreMonthly: '发薪日核心宽基',
+          bpSleeveMonthly: '发薪日卫星仓',
+          copyMd: '复制 Markdown 表格给 AI',
+          exportJson: '导出 JSON',
+          importFile: '导入 JSON / CSV',
+        },
+        en: {
+          brandSub: 'One-Page Operating Manual · 100% Offline Workbook',
+          loadAlex: 'Load Alex Example',
+          resetBlank: 'Blank',
+          printPdf: 'Print 1-Page PDF',
+          tabBalance: '1. Balance Sheet',
+          tabAudit: '2. Zero Audit & Mirror',
+          tabValuation: '3. Valuation & Card',
+          tabManual: '4. 1-Page Manual',
+          secProfileTitle: 'Cash Flow & Freedom Targets',
+          secProfileHint: '100% local in browser — zero network requests',
+          colField: 'Field',
+          colValue: 'Value',
+          colNote: 'Definition',
+          fName: 'Profile Name',
+          nName: 'Shown on your 1-page printable manual',
+          fCurrency: 'Currency',
+          nCurrency: 'Single reporting currency',
+          fTakeHome: 'Monthly Take-Home Pay',
+          nTakeHome: 'After taxes & pre-tax payroll deductions',
+          fSpend: 'Actual Monthly Spending (3-mo avg)',
+          nSpend: 'True all-in monthly outflows (rent, food, bills)',
+          fYears: 'Target Years of Freedom ("Enough")',
+          nYears: 'e.g., 5 / 10 / 15 years of spending',
+          fRunwayTarget: 'Cash Runway Target (Months)',
+          nRunwayTarget: '3–4 mo stable income; 6 mo variable or single-earner',
+          secAssetsTitle: 'Balance Sheet · Assets',
+          secAssetsHint: 'Split by real liquidity across 4 buckets',
+          colAssetItem: 'Asset Bucket',
+          colAmount: 'Amount',
+          fCash: 'Cash Reachable Within 7 Days',
+          nCash: 'Checking / HYSA / money market (no stocks)',
+          fTaxable: 'Liquid Taxable Investments',
+          nTaxable: 'Brokerage stocks and ETFs',
+          fLocked: 'Locked Retirement Accounts',
+          nLocked: '401(k), IRA, pension, unvested equity',
+          fOther: 'Other Sellable Assets (Resale)',
+          nOther: 'Realistic resale price, not purchase price',
+          totalAssets: 'Total Assets',
+          secDebtsTitle: 'Balance Sheet · Debts',
+          secDebtsHint: 'APR >= 10% automatically triggers a Zero Audit flag',
+          colDebtName: 'Debt Name',
+          colDebtBal: 'Balance',
+          colDebtApr: 'APR %',
+          colDebtFlag: 'Flag',
+          totalDebts: 'Total Debts',
+          addDebt: '+ Add Debt Row',
+          highAprCutoffNote: 'High-interest cutoff defaults to 10% APR',
+          secZeroTitle: 'Zero Audit · Anti-Ruin Guardrails',
+          secZeroHint: 'Eliminate forced ruin before chasing returns',
+          colCheckItem: 'Guardrail Check',
+          fMargin: 'Margin, Options or Leveraged ETFs?',
+          optNo: 'No',
+          optYes: 'Yes',
+          nMargin: 'Leverage forces permanent ruin in a -50% crash',
+          fLargestStock: 'Largest Single Stock Value',
+          nLargestStock: 'Keep <= single-pick cap (default 5%)',
+          fEmployerStock: 'Employer Stock Value',
+          nEmployerStock: '>10% correlates job-loss risk with drawdown',
+          fNearTerm: 'Cash Needed Within 5 Yrs in Stocks',
+          nNearTerm: 'Down payment / tuition must sit outside stocks',
+          fSleeveCap: 'Sleeve Cap % / Single-Pick Cap %',
+          nSleeveCap: 'Default 15% / 5% (0% for Index Builders)',
+          fForcedRisk: 'My #1 Forced-Sale Risk Scenario',
+          secMirrorTitle: '6-Question Honest Mirror (Click 0 / 1 / 2)',
+          colMirrorQ: 'Honest Behavioral Question',
+          colMirrorChoice: 'Select what matches your real track record',
+          secValTitle: 'Reverse Valuation Stress Test (Great Co. != Great Price)',
+          loadCompanyX: 'Load Company X (50x → 20x)',
+          colValParam: 'Input Parameter',
+          colValResult: 'Live Computed Output',
+          vEntryPe: 'Entry P/E Multiple',
+          vExitPe: 'Exit P/E Multiple',
+          vYears: 'Holding Period (Years)',
+          vTargetCagr: 'Target Annual Return %',
+          vExpectedEps: 'Your Expected EPS CAGR %',
+          vVerdictLabel: 'Compression Verdict',
+          secCardTitle: '"No Card, No Buy" Stock Decision Card (Optional)',
+          secCardHint: 'Included automatically when copying Markdown for AI',
+          colCardField: 'Card Field',
+          colCardValue: 'Write clearly before buying',
+          cTicker: 'Ticker / Company',
+          cMoat: 'Economics & Moat (plain English)',
+          cBear: '5-Year Bear Case / Disproof Risk',
+          cSell: 'Fundamental Sell Trigger',
+          secManualPreview: 'One-Page Operating Manual · Live Preview',
+          secManualHint: 'Click "Print 1-Page PDF" above for a clean A4 sheet',
+          secLetterEdit: 'Customize Your Sealed Crash Letter',
+          resetLetter: 'Regenerate from Current Numbers',
+          heroFreedomLabel: 'Liquid Months of Freedom (Cash + Taxable ÷ Spend)',
+          kpiNetWorth: 'Net Worth',
+          kpiRunway: 'Cash Runway',
+          kpiSavings: 'Savings Rate',
+          kpiCrash: '-50% Crash Loss',
+          railZeroTitle: 'Zero Audit Priorities',
+          railBlueprintTitle: '4-Layer Payday Blueprint',
+          bpSleeveCap: 'Stock Sleeve Cap',
+          bpSingleCap: 'Single-Pick Cap',
+          bpCoreMonthly: 'Monthly Core Index',
+          bpSleeveMonthly: 'Monthly Stock Sleeve',
+          copyMd: 'Copy Markdown for AI',
+          exportJson: 'Export JSON',
+          importFile: 'Import JSON / CSV',
+        },
+      };
+
+      let lang = 'zh';
+      let state = loadInitialState();
+
+      function deepClone(obj) {
+        return JSON.parse(JSON.stringify(obj));
+      }
+
+      function loadInitialState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && parsed.assets && parsed.targets && parsed.mirrorAnswers) {
+              return parsed;
+            }
+          }
+        } catch (_) {
+          // ignore file:// storage blocks
+        }
+        return deepClone(ALEX_DEFAULT);
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (_) {
+          // ignore
+        }
+      }
+
+      function round(n, d = 2) {
+        const f = 10 ** d;
+        return Math.round((n + Number.EPSILON) * f) / f;
+      }
+
+      function fmtNum(n, d = 0) {
+        if (!Number.isFinite(n)) return '—';
+        return n.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+      }
+
+      function fmtMoney(n, currency, d = 0) {
+        if (!Number.isFinite(n)) return '—';
+        const sign = n < 0 ? '-' : '';
+        return `${sign}${currency} ${fmtNum(Math.abs(n), d)}`;
+      }
+
+      // Exact parity with scripts/wealth-audit.mjs computeAudit()
+      function computeAudit(p) {
+        const a = p.assets || {};
+        const cash = Number(a.cashReachableWithin7Days || 0);
+        const taxable = Number(a.taxableInvestments || 0);
+        const locked = Number(a.lockedRetirement || 0);
+        const other = Number(a.otherSellableAssetsResale || 0);
+        const totalAssets = cash + taxable + locked + other;
+
+        const debts = Array.isArray(p.debts) ? p.debts : [];
+        const totalDebts = debts.reduce((s, d) => s + Number(d.balance || 0), 0);
+        const netWorth = totalAssets - totalDebts;
+
+        const spend = Math.max(1, Number(p.actualSpendingMonthly || 1));
+        const takeHome = Number(p.takeHomeMonthly || 0);
+        const monthlySurplus = takeHome - spend;
+        const savingsRatePct = takeHome > 0 ? (monthlySurplus / takeHome) * 100 : 0;
+
+        const cashRunwayMonths = cash / spend;
+        const liquidMonthsOfFreedom = (cash + taxable) / spend;
+        const lockedMonthsEquivalent = locked / spend;
+
+        const t = p.targets || {};
+        const yearsOfFreedom = Math.max(1, Number(t.yearsOfFreedom || 10));
+        const enoughTarget = spend * 12 * yearsOfFreedom;
+
+        const investableAssets = taxable + locked;
+        const drawdown50TestLoss = investableAssets * 0.5;
+
+        const highAprCutoff = Number(t.highInterestDebtThresholdApr ?? 0.10);
+        const highInterestDebts = debts.filter((d) => Number(d.apr || 0) >= highAprCutoff && Number(d.balance || 0) > 0);
+        const highInterestDebtTotal = highInterestDebts.reduce((s, d) => s + Number(d.balance || 0), 0);
+        const runwayTargetMonths = Math.max(1, Number(t.runwayMonthsTarget || 3));
+        const runwayTargetAmount = runwayTargetMonths * spend;
+
+        const pos = p.positions || {};
+        const largestSingle = Number(pos.largestSingleStockValue || 0);
+        const largestSinglePct = investableAssets > 0 ? largestSingle / investableAssets : 0;
+        const maxSingleOverallPct = Number(t.maxSingleStockOverallPct ?? 0.10);
+
+        const flags = [];
+        if (pos.usesMarginOrUnfamiliarOptions) {
+          flags.push({ code: 'LEVERAGE_OR_OPTIONS', severity: 'CRITICAL' });
+        }
+        if (highInterestDebtTotal > 0) {
+          flags.push({
+            code: 'HIGH_INTEREST_DEBT',
+            severity: 'HIGH',
+            amount: highInterestDebtTotal,
+            debts: highInterestDebts,
+          });
+        }
+        const cashAfterHighDebt = Math.max(0, cash - highInterestDebtTotal);
+        const runwayAfterHighDebtMonths = cashAfterHighDebt / spend;
+        if (cashRunwayMonths < runwayTargetMonths || runwayAfterHighDebtMonths < runwayTargetMonths) {
+          const gapToRunway = Math.max(0, runwayTargetAmount - cashAfterHighDebt);
+          const monthsToRebuild = monthlySurplus > 0 ? gapToRunway / monthlySurplus : null;
+          flags.push({
+            code: 'THIN_RUNWAY',
+            severity: 'HIGH',
+            currentMonths: round(cashRunwayMonths, 2),
+            afterDebtMonths: round(runwayAfterHighDebtMonths, 2),
+            targetMonths: runwayTargetMonths,
+            targetAmount: round(runwayTargetAmount, 2),
+            gap: round(gapToRunway, 2),
+            rebuildMonths: monthsToRebuild !== null ? round(monthsToRebuild, 2) : null,
+          });
+        }
+        if (Number(pos.nearTermCashInStocks5Yr || 0) > 0) {
+          flags.push({
+            code: 'NEAR_TERM_CASH_IN_STOCKS',
+            severity: 'HIGH',
+            amount: Number(pos.nearTermCashInStocks5Yr),
+          });
+        }
+        if (largestSinglePct > maxSingleOverallPct) {
+          flags.push({
+            code: 'SINGLE_STOCK_CONCENTRATION',
+            severity: 'MEDIUM',
+            largestSinglePct: round(largestSinglePct * 100, 2),
+            limitPct: round(maxSingleOverallPct * 100, 2),
+          });
+        }
+        if (Number(pos.employerStockValue || 0) > 0 && investableAssets > 0 && (Number(pos.employerStockValue) / investableAssets) > 0.10) {
+          flags.push({ code: 'EMPLOYER_DOUBLE_CONCENTRATION', severity: 'MEDIUM' });
+        }
+
+        const m = p.mirrorAnswers || {};
+        const mirrorScore = MIRROR_QUESTIONS.reduce((s, q) => s + Number(m[q.key] || 0), 0);
+        let rawType = 'Index Builder';
+        if (mirrorScore >= 10) rawType = 'Business Analyst';
+        else if (mirrorScore >= 6) rawType = 'Core-and-Conviction';
+
+        const behavioralOverride = Number(m.lastBigDropAction ?? 1) === 0 && rawType !== 'Index Builder';
+        const recommendedType = behavioralOverride
+          ? (rawType === 'Business Analyst' ? 'Core-and-Conviction' : 'Index Builder')
+          : rawType;
+
+        const sleeveCapPct = recommendedType === 'Index Builder' ? 0 : Number(t.sleeveCapPct ?? 0.15);
+        const sleeveCapAmount = investableAssets * sleeveCapPct;
+        const singlePickCapPct = recommendedType === 'Index Builder' ? 0 : Number(t.sleeveSinglePickCapPct ?? 0.05);
+        const singlePickCapAmount = investableAssets * singlePickCapPct;
+        const overSinglePickCap = singlePickCapAmount > 0 && largestSingle > singlePickCapAmount;
+
+        const coreMonthly = monthlySurplus > 0 ? round(monthlySurplus * (1 - sleeveCapPct), 2) : 0;
+        const sleeveMonthly = monthlySurplus > 0 ? round(monthlySurplus * sleeveCapPct, 2) : 0;
+
+        return {
+          ok: flags.length === 0 && !overSinglePickCap,
+          totalAssets: round(totalAssets, 2),
+          totalDebts: round(totalDebts, 2),
+          netWorth: round(netWorth, 2),
+          monthlySurplus: round(monthlySurplus, 2),
+          savingsRatePct: round(savingsRatePct, 2),
+          cashRunwayMonths: round(cashRunwayMonths, 2),
+          liquidMonthsOfFreedom: round(liquidMonthsOfFreedom, 2),
+          lockedMonthsEquivalent: round(lockedMonthsEquivalent, 2),
+          yearsOfFreedom,
+          enoughTarget: round(enoughTarget, 2),
+          progressLiquidPct: round(((cash + taxable) / enoughTarget) * 100, 2),
+          progressTotalPct: round(((cash + taxable + locked) / enoughTarget) * 100, 2),
+          investableAssets: round(investableAssets, 2),
+          drawdown50TestLoss: round(drawdown50TestLoss, 2),
+          drawdown50Remaining: round(investableAssets - drawdown50TestLoss, 2),
+          highInterestDebtTotal: round(highInterestDebtTotal, 2),
+          runwayTargetMonths,
+          runwayTargetAmount: round(runwayTargetAmount, 2),
+          flags,
+          mirrorScore,
+          rawType,
+          behavioralOverride,
+          recommendedType,
+          sleeveCapPct: round(sleeveCapPct * 100, 2),
+          sleeveCapAmount: round(sleeveCapAmount, 2),
+          singlePickCapPct: round(singlePickCapPct * 100, 2),
+          singlePickCapAmount: round(singlePickCapAmount, 2),
+          largestSingle: round(largestSingle, 2),
+          overSinglePickCap,
+          coreMonthly,
+          sleeveMonthly,
+        };
+      }
+
+      function typeLabel(t) {
+        if (lang === 'zh') {
+          if (t === 'Index Builder') return '纯指数稳健型';
+          if (t === 'Core-and-Conviction') return '核心 + 精选型';
+          return '深度基本面型';
+        }
+        return t;
+      }
+
+      function formatFlagText(f, c) {
+        if (lang === 'zh') {
+          if (f.code === 'LEVERAGE_OR_OPTIONS') return '<strong>高危杠杆：</strong>立刻退出融资、期权或杠杆 ETF，防止暴跌强平归零。';
+          if (f.code === 'HIGH_INTEREST_DEBT') return `<strong>高息债务（${fmtMoney(f.amount, c)}）：</strong>先清零 ≥10% 高息债，再追加任何股票仓位。`;
+          if (f.code === 'THIN_RUNWAY') {
+            return `<strong>跑道不足：</strong>清高息债后仅剩 ${f.afterDebtMonths} 个月（目标 ${f.targetMonths} 个月），缺口 ${fmtMoney(f.gap, c)}；100% 月结余约需 ${f.rebuildMonths ?? 'N/A'} 个月补满。`;
+          }
+          if (f.code === 'NEAR_TERM_CASH_IN_STOCKS') return `<strong>短期刚需在股市（${fmtMoney(f.amount, c)}）：</strong>5 年内必用资金立即移出股市。`;
+          if (f.code === 'SINGLE_STOCK_CONCENTRATION') return `<strong>单票过重：</strong>最大个股占 ${f.largestSinglePct}%（超警戒线 ${f.limitPct}%），停止加仓。`;
+          if (f.code === 'EMPLOYER_DOUBLE_CONCENTRATION') return '<strong>雇主股共振：</strong>所在公司股票超 10%，与工资同源暴露。';
+        } else {
+          if (f.code === 'LEVERAGE_OR_OPTIONS') return '<strong>Leverage / Options:</strong> Exit margin & leveraged products immediately to prevent forced ruin.';
+          if (f.code === 'HIGH_INTEREST_DEBT') return `<strong>High-APR Debt (${fmtMoney(f.amount, c)}):</strong> Pay off >=10% debt before adding equity risk.`;
+          if (f.code === 'THIN_RUNWAY') {
+            return `<strong>Thin Runway:</strong> ${f.afterDebtMonths} mo after high-APR payoff vs ${f.targetMonths} mo target (gap ${fmtMoney(f.gap, c)}, ~${f.rebuildMonths ?? 'N/A'} mo of surplus).`;
+          }
+          if (f.code === 'NEAR_TERM_CASH_IN_STOCKS') return `<strong>Near-Term Cash in Stocks (${fmtMoney(f.amount, c)}):</strong> Move 5-yr money out of equities.`;
+          if (f.code === 'SINGLE_STOCK_CONCENTRATION') return `<strong>Single-Stock Concentration:</strong> Largest pick is ${f.largestSinglePct}% (limit ${f.limitPct}%).`;
+          if (f.code === 'EMPLOYER_DOUBLE_CONCENTRATION') return '<strong>Employer Double Risk:</strong> Employer stock >10% correlates job & portfolio.';
+        }
+        return f.code;
+      }
+
+      function defaultCrashLetter(res) {
+        const c = state.currency;
+        const today = new Date().toISOString().slice(0, 10);
+        if (lang === 'zh') {
+          return [
+            `写给未来暴跌那天心跳加速的自己（写于 ${today} 冷静状态）：`,
+            '',
+            `1. 账面跌去 50% 意味着蒸发约 ${fmtMoney(res.drawdown50TestLoss, c)}，这是股票复利必须支付的入场券，不是系统崩溃。`,
+            `2. 我已为生活备好 ${res.runwayTargetMonths} 个月现金跑道（${fmtMoney(res.runwayTargetAmount, c)}），无杠杆、无 5 年内刚需资金压在股市，没有任何人能逼我在低点割肉。`,
+            `3. 我当前的定位是「${typeLabel(res.recommendedType)}」。在市场最恐慌的一周，禁止清空长期核心仓位；发薪日自动定投（核心 ${fmtMoney(res.coreMonthly, c)}/月）继续按计划执行。`,
+            '4. 若想做任何计划外卖出，强制等待 72 小时，并重读本页操作手册后再决定。',
+          ].join('\n');
+        }
+        return [
+          `To my future self during a violent crash (written calmly on ${today}):`,
+          '',
+          `1. A -50% drawdown wipes roughly ${fmtMoney(res.drawdown50TestLoss, c)} on paper. That volatility is the price of long-term compounding, not a broken plan.`,
+          `2. My ${res.runwayTargetMonths}-month cash runway (${fmtMoney(res.runwayTargetAmount, c)}), zero leverage, and zero 5-year cash in equities guarantee nobody can force me to sell low.`,
+          `3. My archetype is ${res.recommendedType}. Do not interrupt automated payday core deposits (${fmtMoney(res.coreMonthly, c)}/mo) out of fear.`,
+          '4. Before any unplanned sell order, wait 72 hours and re-read this one-page Operating Manual.',
+        ].join('\n');
+      }
+
+      function renderDebtsTable() {
+        const tbody = document.getElementById('debtsBody');
+        tbody.innerHTML = '';
+        const cutoff = Number(state.targets.highInterestDebtThresholdApr ?? 0.10);
+
+        if (state.debts.length === 0) {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `<td colspan="5" class="field-note" style="text-align:center; padding: 14px;">${lang === 'zh' ? '当前无负债（如需记录信用卡、车贷或房贷，请点击下方添加）' : 'No debts listed — click below to add any card, auto, or loan balance'}</td>`;
+          tbody.appendChild(tr);
+          return;
+        }
+
+        state.debts.forEach((d, idx) => {
+          const isHigh = Number(d.apr || 0) >= cutoff && Number(d.balance || 0) > 0;
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td><input type="text" class="cell-input" data-debt-idx="${idx}" data-debt-field="name" value="${escapeHtml(d.name || '')}" /></td>
+            <td><input type="number" min="0" step="100" class="cell-input num-input" data-debt-idx="${idx}" data-debt-field="balance" value="${Number(d.balance || 0)}" /></td>
+            <td><input type="number" min="0" max="100" step="0.5" class="cell-input num-input" data-debt-idx="${idx}" data-debt-field="aprPct" value="${round(Number(d.apr || 0) * 100, 2)}" /></td>
+            <td><span class="tag ${isHigh ? 'tag-alert' : 'tag-muted'}">${isHigh ? (lang === 'zh' ? '高息红灯' : 'HIGH APR') : (lang === 'zh' ? '低息' : 'Normal')}</span></td>
+            <td style="text-align:right;"><button type="button" class="row-del" data-del-debt="${idx}" title="Delete">&times;</button></td>
+          `;
+          tbody.appendChild(tr);
+        });
+      }
+
+      function renderMirrorTable() {
+        const tbody = document.getElementById('mirrorBody');
+        tbody.innerHTML = '';
+        MIRROR_QUESTIONS.forEach((q) => {
+          const cur = Number(state.mirrorAnswers[q.key] ?? 0);
+          const opts = lang === 'zh' ? q.optsZh : q.optsEn;
+          const tr = document.createElement('tr');
+          const buttonsHtml = [0, 1, 2].map((pts) => {
+            const isSel = cur === pts;
+            const cls = isSel ? (q.warnZero && pts === 0 ? 'mirror-opt selected-warn' : 'mirror-opt selected') : 'mirror-opt';
+            return `<button type="button" class="${cls}" data-mirror-key="${q.key}" data-mirror-val="${pts}"><span class="mirror-pts">${pts}</span>${opts[pts]}</button>`;
+          }).join('');
+          tr.innerHTML = `
+            <td class="field-label">${lang === 'zh' ? q.zh : q.en}</td>
+            <td><div class="mirror-choices">${buttonsHtml}</div></td>
+          `;
+          tbody.appendChild(tr);
+        });
+      }
+
+      function renderValuation() {
+        const entryPe = Math.max(0.1, Number(document.getElementById('val-entryPe').value || 50));
+        const exitPe = Math.max(0.1, Number(document.getElementById('val-exitPe').value || 20));
+        const years = Math.max(1, Number(document.getElementById('val-years').value || 10));
+        const targetRate = Number(document.getElementById('val-targetCagr').value || 10) / 100;
+        const epsRate = Number(document.getElementById('val-expectedEps').value || 12) / 100;
+
+        const multFactor = exitPe / entryPe;
+        const multChangePct = round((multFactor - 1) * 100, 1);
+        const annDragPct = round((multFactor ** (1 / years) - 1) * 100, 2);
+        const targetTotalMult = (1 + targetRate) ** years;
+        const reqEpsMult = targetTotalMult / multFactor;
+        const reqEpsCagr = round((reqEpsMult ** (1 / years) - 1) * 100, 2);
+
+        const endValMult = ((1 + epsRate) ** years) * multFactor;
+        const impliedCagr = round((endValMult ** (1 / years) - 1) * 100, 2);
+
+        let verdictKey = 'BELOW_TARGET';
+        if (impliedCagr / 100 >= targetRate) verdictKey = 'MEETS_TARGET';
+        else if (impliedCagr < 4) verdictKey = 'GREAT_COMPANY_TERRIBLE_PRICE_RISK';
+
+        const verdictText = {
+          MEETS_TARGET: lang === 'zh' ? 'PASS · 预期增速足以覆盖估值变化，满足目标回报' : 'MEETS_TARGET · Expected EPS growth covers multiple change',
+          BELOW_TARGET: lang === 'zh' ? 'BELOW_TARGET · 估值拖累明显，回报低于目标线' : 'BELOW_TARGET · Multiple drag pushes returns below target',
+          GREAT_COMPANY_TERRIBLE_PRICE_RISK: lang === 'zh' ? '高危警示（好公司 · 糟糕买点）· 即使利润稳健增长，实际年化回报仍不足 4%' : 'GREAT_COMPANY_TERRIBLE_PRICE_RISK · Investor CAGR falls below 4% despite solid EPS growth',
+        }[verdictKey];
+
+        document.getElementById('val-out-drag').textContent =
+          (lang === 'zh' ? '估值倍数变化：' : 'Multiple change: ') + `${entryPe}x → ${exitPe}x (${multChangePct >= 0 ? '+' : ''}${multChangePct}%)`;
+        document.getElementById('val-out-annDrag').textContent =
+          (lang === 'zh' ? '年化估值拖累：' : 'Annualized multiple drag: ') + `${annDragPct >= 0 ? '+' : ''}${annDragPct}% / yr`;
+        document.getElementById('val-out-reqMult').textContent =
+          (lang === 'zh' ? '达标所需利润扩张：' : 'Earnings multiple required: ') + `${round(reqEpsMult, 2)}x (${years} yrs)`;
+        document.getElementById('val-out-reqEps').textContent =
+          (lang === 'zh' ? '达标所需利润年化增速：' : 'Required EPS CAGR: ') + `${reqEpsCagr}% / yr`;
+        document.getElementById('val-out-implied').textContent =
+          (lang === 'zh' ? '你的实际隐含年化回报：' : 'Implied investor CAGR: ') + `${impliedCagr}% / yr (${round(endValMult, 2)}x)`;
+
+        const vEl = document.getElementById('val-out-verdict');
+        vEl.innerHTML = `<span class="tag ${verdictKey === 'MEETS_TARGET' ? 'tag-pass' : 'tag-alert'}">${verdictText}</span>`;
+      }
+
+      function flagCodeLabel(code) {
+        const mapZh = {
+          LEVERAGE_OR_OPTIONS: '高危杠杆',
+          HIGH_INTEREST_DEBT: '高息债务',
+          THIN_RUNWAY: '现金跑道不足',
+          NEAR_TERM_CASH_IN_STOCKS: '5年刚需在股市',
+          SINGLE_STOCK_CONCENTRATION: '单一仓位过重',
+          EMPLOYER_DOUBLE_CONCENTRATION: '雇主股双重集中',
+        };
+        const mapEn = {
+          LEVERAGE_OR_OPTIONS: 'Leverage / Options',
+          HIGH_INTEREST_DEBT: 'High-APR Debt',
+          THIN_RUNWAY: 'Thin Runway',
+          NEAR_TERM_CASH_IN_STOCKS: '5-Yr Cash in Stocks',
+          SINGLE_STOCK_CONCENTRATION: 'Single-Stock Concentration',
+          EMPLOYER_DOUBLE_CONCENTRATION: 'Employer Double Risk',
+        };
+        return (lang === 'zh' ? mapZh[code] : mapEn[code]) || code;
+      }
+
+      function renderManualAndPrint(res) {
+        const c = state.currency;
+        const today = new Date().toISOString().slice(0, 10);
+        const letter = state.crashLetterCustom && state.crashLetterCustom.trim()
+          ? state.crashLetterCustom
+          : defaultCrashLetter(res);
+
+        const letterInput = document.getElementById('in-crashLetter');
+        if (document.activeElement !== letterInput) {
+          letterInput.value = letter;
+        }
+
+        const flagSummary = res.flags.length === 0
+          ? (lang === 'zh' ? '0 项红灯（零审核通过）' : '0 red flags (Zero Audit passed)')
+          : res.flags.map((f) => flagCodeLabel(f.code)).join(' · ');
+
+        const preview = document.getElementById('manualPreview');
+        preview.innerHTML = `
+          <div class="manual-sheet-head">
+            <h2>${escapeHtml(state.name || 'Wealth Day')} — ${lang === 'zh' ? '一页财富操作手册' : 'One-Page Operating Manual'}</h2>
+            <span class="manual-meta">${today} · ${c}</span>
+          </div>
+          <div class="manual-rule-grid">
+            <div class="manual-item">
+              <div class="manual-item-k">${lang === 'zh' ? '1. 自由与「够了（Enough）」终点线' : '1. Freedom & "Enough" Finish Line'}</div>
+              <div class="manual-item-v">
+                ${lang === 'zh' ? '流动自由' : 'Liquid Freedom'}: <strong>${res.liquidMonthsOfFreedom} ${lang === 'zh' ? '个月' : 'mo'}</strong><br/>
+                ${lang === 'zh' ? `${res.yearsOfFreedom} 年目标` : `${res.yearsOfFreedom}-Yr Target`}: <strong>${fmtMoney(res.enoughTarget, c)}</strong> (${res.progressLiquidPct}%)
+              </div>
+            </div>
+            <div class="manual-item">
+              <div class="manual-item-k">${lang === 'zh' ? '2. 零审核防归零底线' : '2. Zero Audit Anti-Ruin Floor'}</div>
+              <div class="manual-item-v">
+                ${lang === 'zh' ? '现金跑道' : 'Runway'}: <strong>${res.cashRunwayMonths} / ${res.runwayTargetMonths} ${lang === 'zh' ? '月' : 'mo'}</strong> · ${lang === 'zh' ? '-50% 压测' : '-50% Stress'}: <strong>-${fmtMoney(res.drawdown50TestLoss, c)}</strong><br/>
+                ${lang === 'zh' ? '状态' : 'Status'}: ${flagSummary}
+              </div>
+            </div>
+            <div class="manual-item">
+              <div class="manual-item-k">${lang === 'zh' ? '3. 投资者画像与仓位硬上限' : '3. Archetype & Hard Position Caps'}</div>
+              <div class="manual-item-v">
+                <strong>${typeLabel(res.recommendedType)}</strong> (${res.mirrorScore}/12)<br/>
+                ${lang === 'zh' ? '卫星上限' : 'Sleeve Cap'}: ${res.sleeveCapPct}% (${fmtMoney(res.sleeveCapAmount, c)}) · ${lang === 'zh' ? '单票上限' : 'Pick Cap'}: ${res.singlePickCapPct}% (${fmtMoney(res.singlePickCapAmount, c)})
+              </div>
+            </div>
+            <div class="manual-item">
+              <div class="manual-item-k">${lang === 'zh' ? '4. 发薪日机械执行规则' : '4. Payday Automation Rules'}</div>
+              <div class="manual-item-v">
+                ${lang === 'zh' ? '核心宽基' : 'Core Index'}: <strong>${fmtMoney(res.coreMonthly, c)} / ${lang === 'zh' ? '月' : 'mo'}</strong> · ${lang === 'zh' ? '卫星仓' : 'Sleeve'}: <strong>${fmtMoney(res.sleeveMonthly, c)} / ${lang === 'zh' ? '月' : 'mo'}</strong><br/>
+                ${lang === 'zh' ? '无决策卡不买入 · Wealth Day 当天不交易' : 'No Decision Card, No Buy · No same-day trading'}
+              </div>
+            </div>
+          </div>
+          <div class="manual-letter-box">
+            <div class="manual-item-k">${lang === 'zh' ? '5. 封存暴跌信（市场大跌 ≥30% 时开封阅读）' : '5. Sealed Crash Letter (Open when markets fall >=30%)'}</div>
+            <div class="manual-letter-text">${escapeHtml(letter)}</div>
+          </div>
+        `;
+
+        // Printable A4 layout
+        const printSheet = document.getElementById('printSheet');
+        const flagsLi = res.flags.length === 0
+          ? `<li>${lang === 'zh' ? '零审核全部通过：无杠杆、无高息债、现金跑道达标、无 5 年内刚需资金压在股市。' : 'All Zero Audit checks passed: zero leverage, zero high-APR debt, cash runway funded.'}</li>`
+          : res.flags.map((f) => `<li>${formatFlagText(f, c)}</li>`).join('');
+
+        printSheet.innerHTML = `
+          <div class="print-head">
+            <h1>Wealth Operating Manual — ${escapeHtml(state.name || 'Wealth Day')}</h1>
+            <span>${today} · ${c} · ${typeLabel(res.recommendedType)} (${res.mirrorScore}/12)</span>
+          </div>
+          <div class="print-grid">
+            <div class="print-kpi"><div class="print-kpi-l">${lang === 'zh' ? '净资产' : 'Net Worth'}</div><div class="print-kpi-v">${fmtMoney(res.netWorth, c)}</div></div>
+            <div class="print-kpi"><div class="print-kpi-l">${lang === 'zh' ? '流动自由月数' : 'Liquid Freedom'}</div><div class="print-kpi-v">${res.liquidMonthsOfFreedom} mo</div></div>
+            <div class="print-kpi"><div class="print-kpi-l">${lang === 'zh' ? '现金跑道 / 目标' : 'Runway / Target'}</div><div class="print-kpi-v">${res.cashRunwayMonths} / ${res.runwayTargetMonths} mo</div></div>
+            <div class="print-kpi"><div class="print-kpi-l">${lang === 'zh' ? '「够了」目标' : 'Enough Target'}</div><div class="print-kpi-v">${fmtMoney(res.enoughTarget, c)}</div></div>
+          </div>
+          <div class="print-sec">
+            <h2>${lang === 'zh' ? '1. 零审核与防归零行动队列' : '1. Zero Audit & Anti-Ruin Priority Queue'}</h2>
+            <ul class="print-list">
+              ${flagsLi}
+              <li>${lang === 'zh' ? `模拟 -50% 暴跌账面波动：-${fmtMoney(res.drawdown50TestLoss, c)}（剩余 ${fmtMoney(res.drawdown50Remaining, c)}，回本需 +100%）。` : `Simulated -50% crash: -${fmtMoney(res.drawdown50TestLoss, c)} paper loss (remaining ${fmtMoney(res.drawdown50Remaining, c)}; +100% needed to recover).`}</li>
+              ${state.forcedSaleRisk ? `<li>${lang === 'zh' ? '已命名的被迫卖出风险：' : 'Named Forced-Sale Risk: '}${escapeHtml(state.forcedSaleRisk)}</li>` : ''}
+            </ul>
+          </div>
+          <div class="print-sec">
+            <h2>${lang === 'zh' ? '2. 仓位硬上限与发薪日自动化' : '2. Position Caps & Payday Automation'}</h2>
+            <ul class="print-list">
+              <li>${lang === 'zh' ? `投资者定位：${typeLabel(res.recommendedType)}（自测镜 ${res.mirrorScore}/12${res.behavioralOverride ? '，触发 Q2 降档保护' : ''}）` : `Archetype: ${res.recommendedType} (Mirror ${res.mirrorScore}/12${res.behavioralOverride ? ', Q2 panic override active' : ''})`}</li>
+              <li>${lang === 'zh' ? `个股卫星上限：${res.sleeveCapPct}%（${fmtMoney(res.sleeveCapAmount, c)}） · 单票上限：${res.singlePickCapPct}%（${fmtMoney(res.singlePickCapAmount, c)}）` : `Sleeve Cap: ${res.sleeveCapPct}% (${fmtMoney(res.sleeveCapAmount, c)}) · Single-Pick Cap: ${res.singlePickCapPct}% (${fmtMoney(res.singlePickCapAmount, c)})`}</li>
+              <li>${lang === 'zh' ? `跑道补齐后发薪日分流：核心宽基 ${fmtMoney(res.coreMonthly, c)}/月 · 卫星仓 ${fmtMoney(res.sleeveMonthly, c)}/月（真实储蓄率 ${res.savingsRatePct}%）` : `Post-Runway Payday Split: Core ${fmtMoney(res.coreMonthly, c)}/mo · Sleeve ${fmtMoney(res.sleeveMonthly, c)}/mo (Savings rate ${res.savingsRatePct}%)`}</li>
+              <li>${lang === 'zh' ? '买入纪律：无 7 项决策卡不买个股；每年仅在 Wealth Day 复盘且当天不执行交易。' : 'Buying Discipline: No Decision Card, No Buy. Review once a year on Wealth Day; zero same-day trading.'}</li>
+            </ul>
+          </div>
+          <div class="print-sec">
+            <h2>${lang === 'zh' ? '3. 封存暴跌信' : '3. Sealed Crash Letter'}</h2>
+            <div class="print-letter">${escapeHtml(letter)}</div>
+          </div>
+          <div class="print-sign">
+            <span>${lang === 'zh' ? '承诺：Wealth Day 当天只写规则，不立即下单交易。' : 'Pledge: Write rules on Wealth Day; execute on a calm later day.'}</span>
+            <span>${lang === 'zh' ? '签名 / 下次 Wealth Day 日期：______________________' : 'Signature / Next Wealth Day: ______________________'}</span>
+          </div>
+        `;
+      }
+
+      function renderSummary(res) {
+        const c = state.currency;
+
+        // Subtotals in Tab 1
+        document.getElementById('cell-totalAssets').textContent = fmtMoney(res.totalAssets, c);
+        document.getElementById('cell-investableNote').textContent =
+          (lang === 'zh' ? '可投资产（流动+锁定）：' : 'Investable (taxable + locked): ') + fmtMoney(res.investableAssets, c);
+        document.getElementById('cell-totalDebts').textContent = fmtMoney(res.totalDebts, c);
+        document.getElementById('cell-highDebtNote').textContent = res.highInterestDebtTotal > 0
+          ? (lang === 'zh' ? `含高息债务 ${fmtMoney(res.highInterestDebtTotal, c)}（优先清零）` : `Includes ${fmtMoney(res.highInterestDebtTotal, c)} high-APR debt`)
+          : (lang === 'zh' ? '无 ≥10% 高息债务' : 'Zero high-APR debt (>=10%)');
+
+        // Margin segmented state
+        const mYes = Boolean(state.positions.usesMarginOrUnfamiliarOptions);
+        document.getElementById('marginNoBtn').classList.toggle('active', !mYes);
+        document.getElementById('marginYesBtn').classList.toggle('active', mYes);
+
+        // Mirror score hint
+        document.getElementById('mirrorScoreHint').textContent =
+          `${res.mirrorScore} / 12 · ${typeLabel(res.recommendedType)}${res.behavioralOverride ? (lang === 'zh' ? '（触发 Q2 降档）' : ' (Q2 override)') : ''}`;
+
+        // Right Rail
+        const statusTag = document.getElementById('rail-statusTag');
+        statusTag.className = `tag ${res.ok ? 'tag-pass' : 'tag-alert'}`;
+        statusTag.textContent = res.ok
+          ? (lang === 'zh' ? '零审核 PASS' : 'ZERO AUDIT PASS')
+          : (lang === 'zh' ? '待优先修复' : 'ACTION REQUIRED');
+
+        document.getElementById('rail-archetype').textContent = typeLabel(res.recommendedType);
+        document.getElementById('rail-freedom').textContent = `${res.liquidMonthsOfFreedom} ${lang === 'zh' ? '个月' : 'mo'}`;
+        document.getElementById('rail-enoughLabel').textContent =
+          `${lang === 'zh' ? `${res.yearsOfFreedom} 年 Enough` : `${res.yearsOfFreedom}y Enough`}: ${fmtMoney(res.enoughTarget, c)}`;
+        document.getElementById('rail-enoughPct').textContent = `${res.progressLiquidPct}%`;
+        document.getElementById('rail-progressBar').style.width = `${Math.min(100, Math.max(0, res.progressLiquidPct))}%`;
+
+        document.getElementById('rail-netWorth').textContent = fmtMoney(res.netWorth, c);
+        const runwayEl = document.getElementById('rail-runway');
+        runwayEl.textContent = `${res.cashRunwayMonths} / ${res.runwayTargetMonths} ${lang === 'zh' ? '月' : 'mo'}`;
+        runwayEl.className = `kpi-num ${res.cashRunwayMonths < res.runwayTargetMonths ? 'accent' : ''}`;
+        document.getElementById('rail-savings').textContent = `${res.savingsRatePct}%`;
+        document.getElementById('rail-crash').textContent = `-${fmtMoney(res.drawdown50TestLoss, c)}`;
+
+        // Flags list
+        const totalIssues = res.flags.length + (res.overSinglePickCap ? 1 : 0);
+        document.getElementById('rail-flagCount').textContent =
+          totalIssues === 0 ? '0' : `${totalIssues} ${lang === 'zh' ? '项' : 'flags'}`;
+
+        const flagsEl = document.getElementById('rail-flags');
+        if (totalIssues === 0) {
+          flagsEl.innerHTML = `<li class="flag-clear">${lang === 'zh' ? '防归零护城河已就位，可直接执行发薪日自动定投。' : 'All anti-ruin guardrails clear. Ready for payday automation.'}</li>`;
+        } else {
+          const items = res.flags.map((f) => `<li class="flag-item">${formatFlagText(f, c)}</li>`);
+          if (res.overSinglePickCap) {
+            items.push(`<li class="flag-item">${lang === 'zh'
+              ? `<strong>单票超限：</strong>最大个股 ${fmtMoney(res.largestSingle, c)} 超出上限 ${fmtMoney(res.singlePickCapAmount, c)}，暂停加仓。`
+              : `<strong>Pick Cap Exceeded:</strong> Largest stock ${fmtMoney(res.largestSingle, c)} > cap ${fmtMoney(res.singlePickCapAmount, c)}.`}</li>`);
+          }
+          flagsEl.innerHTML = items.join('');
+        }
+
+        // Blueprint
+        document.getElementById('rail-mirrorScore').textContent = `${res.mirrorScore} / 12`;
+        document.getElementById('rail-sleeveCap').textContent = `${res.sleeveCapPct}% (${fmtMoney(res.sleeveCapAmount, c)})`;
+        document.getElementById('rail-singleCap').textContent = `${res.singlePickCapPct}% (${fmtMoney(res.singlePickCapAmount, c)})`;
+        document.getElementById('rail-coreMonthly').textContent = `${fmtMoney(res.coreMonthly, c)} / ${lang === 'zh' ? '月' : 'mo'}`;
+        document.getElementById('rail-sleeveMonthly').textContent = `${fmtMoney(res.sleeveMonthly, c)} / ${lang === 'zh' ? '月' : 'mo'}`;
+      }
+
+      function syncInputsFromState() {
+        document.getElementById('in-name').value = state.name || '';
+        document.getElementById('in-currency').value = state.currency || 'USD';
+        document.getElementById('in-takeHome').value = state.takeHomeMonthly ?? 0;
+        document.getElementById('in-spend').value = state.actualSpendingMonthly ?? 0;
+        document.getElementById('in-yearsFreedom').value = state.targets.yearsOfFreedom ?? 10;
+        document.getElementById('in-runwayTarget').value = state.targets.runwayMonthsTarget ?? 4;
+
+        document.getElementById('in-cash').value = state.assets.cashReachableWithin7Days ?? 0;
+        document.getElementById('in-taxable').value = state.assets.taxableInvestments ?? 0;
+        document.getElementById('in-locked').value = state.assets.lockedRetirement ?? 0;
+        document.getElementById('in-other').value = state.assets.otherSellableAssetsResale ?? 0;
+
+        document.getElementById('in-largestStock').value = state.positions.largestSingleStockValue ?? 0;
+        document.getElementById('in-employerStock').value = state.positions.employerStockValue ?? 0;
+        document.getElementById('in-nearTerm').value = state.positions.nearTermCashInStocks5Yr ?? 0;
+        document.getElementById('in-sleevePct').value = round((state.targets.sleeveCapPct ?? 0.15) * 100, 1);
+        document.getElementById('in-singlePct').value = round((state.targets.sleeveSinglePickCapPct ?? 0.05) * 100, 1);
+        document.getElementById('in-forcedRisk').value = state.forcedSaleRisk || '';
+
+        const card = state.decisionCard || {};
+        document.getElementById('card-ticker').value = card.ticker || '';
+        document.getElementById('card-moat').value = card.moat || '';
+        document.getElementById('card-bear').value = card.bear || '';
+        document.getElementById('card-sell').value = card.sell || '';
+
+        renderDebtsTable();
+        renderMirrorTable();
+      }
+
+      function applyLanguage() {
+        document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+        const dict = I18N[lang];
+        document.querySelectorAll('[data-i18n]').forEach((el) => {
+          const k = el.getAttribute('data-i18n');
+          if (dict[k]) el.textContent = dict[k];
+        });
+        document.getElementById('langZhBtn').classList.toggle('active', lang === 'zh');
+        document.getElementById('langZhBtn').setAttribute('aria-pressed', String(lang === 'zh'));
+        document.getElementById('langEnBtn').classList.toggle('active', lang === 'en');
+        document.getElementById('langEnBtn').setAttribute('aria-pressed', String(lang === 'en'));
+
+        document.getElementById('in-forcedRisk').placeholder = lang === 'zh'
+          ? '例：失业叠加市场腰斩时被迫卖股付房贷'
+          : 'e.g., job loss forcing stock liquidation during a -40% crash';
+        document.getElementById('card-ticker').placeholder = lang === 'zh' ? '例：MSFT / 0700.HK' : 'e.g., MSFT / BRK.B';
+        document.getElementById('card-moat').placeholder = lang === 'zh' ? '一句话说清客户为什么离不开它' : 'Why customers stay and margins hold up';
+        document.getElementById('card-bear').placeholder = lang === 'zh' ? '什么结构性变化会摧毁这个逻辑？' : 'What structural shift breaks the thesis?';
+        document.getElementById('card-sell').placeholder = lang === 'zh' ? '只写基本面条件，不写股价涨跌' : 'Fundamental trigger only (never stock price)';
+
+        renderDebtsTable();
+        renderMirrorTable();
+        recomputeAll();
+      }
+
+      function recomputeAll() {
+        saveState();
+        const res = computeAudit(state);
+        renderSummary(res);
+        renderValuation();
+        renderManualAndPrint(res);
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function buildMarkdownForAi() {
+        const res = computeAudit(state);
+        const c = state.currency;
+        const lines = [
+          `# Wealth Day Workbook Export — ${state.name || 'Profile'}`,
+          '',
+          '| Metric | Value |',
+          '| :--- | ---: |',
+          `| Currency | ${c} |`,
+          `| Monthly Take-Home / Actual Spending | ${fmtMoney(state.takeHomeMonthly, c)} / ${fmtMoney(state.actualSpendingMonthly, c)} |`,
+          `| Monthly Surplus / True Savings Rate | ${fmtMoney(res.monthlySurplus, c)} (${res.savingsRatePct}%) |`,
+          `| Total Assets / Total Debts / Net Worth | ${fmtMoney(res.totalAssets, c)} / ${fmtMoney(res.totalDebts, c)} / **${fmtMoney(res.netWorth, c)}** |`,
+          `| Cash Runway / Target | ${res.cashRunwayMonths} mo / ${res.runwayTargetMonths} mo |`,
+          `| Liquid Months of Freedom | **${res.liquidMonthsOfFreedom} mo** |`,
+          `| Enough Target (${res.yearsOfFreedom} yrs) | ${fmtMoney(res.enoughTarget, c)} (${res.progressLiquidPct}% liquid) |`,
+          `| -50% Crash Paper Loss | -${fmtMoney(res.drawdown50TestLoss, c)} |`,
+          `| Honest Mirror Score & Archetype | **${res.mirrorScore}/12** · ${res.recommendedType}${res.behavioralOverride ? ' (Q2 Override)' : ''} |`,
+          `| Sleeve Cap / Single-Pick Cap | ${res.sleeveCapPct}% (${fmtMoney(res.sleeveCapAmount, c)}) / ${res.singlePickCapPct}% (${fmtMoney(res.singlePickCapAmount, c)}) |`,
+          `| Post-Runway Payday Split | Core ${fmtMoney(res.coreMonthly, c)}/mo · Sleeve ${fmtMoney(res.sleeveMonthly, c)}/mo |`,
+          '',
+          '## Zero Audit Flags',
+          ...(res.flags.length === 0
+            ? ['- PASS (0 flags)']
+            : res.flags.map((f) => `- **${f.code}** (${f.severity})`)),
+        ];
+        if (res.overSinglePickCap) {
+          lines.push(`- **SINGLE_PICK_CAP_EXCEEDED**: Largest stock ${fmtMoney(res.largestSingle, c)} > cap ${fmtMoney(res.singlePickCapAmount, c)}`);
+        }
+        if (state.decisionCard && state.decisionCard.ticker) {
+          lines.push(
+            '',
+            '## Stock Decision Card Draft',
+            `- Ticker: ${state.decisionCard.ticker}`,
+            `- Moat: ${state.decisionCard.moat || '—'}`,
+            `- Bear Case: ${state.decisionCard.bear || '—'}`,
+            `- Sell Trigger: ${state.decisionCard.sell || '—'}`
+          );
+        }
+        return lines.join('\n');
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById('toastMsg');
+        el.textContent = msg;
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => { el.textContent = ''; }, 2600);
+      }
+
+      function exportProfileJson() {
+        const clean = {
+          name: state.name,
+          currency: state.currency,
+          takeHomeMonthly: Number(state.takeHomeMonthly || 0),
+          actualSpendingMonthly: Number(state.actualSpendingMonthly || 0),
+          preTaxRetirementMonthly: Number(state.preTaxRetirementMonthly || 0),
+          assets: state.assets,
+          debts: state.debts,
+          positions: state.positions,
+          targets: state.targets,
+          mirrorAnswers: state.mirrorAnswers,
+        };
+        const blob = new Blob([`${JSON.stringify(clean, null, 2)}\n`], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'wealth-profile.json';
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast(lang === 'zh' ? '已导出 wealth-profile.json（可直接喂给 CLI）' : 'Exported wealth-profile.json');
+      }
+
+      function parseImportedCsv(text) {
+        const cleanText = text.replace(/^\uFEFF/, '');
+        const rows = [];
+        let row = [];
+        let field = '';
+        let inQuotes = false;
+        for (let i = 0; i < cleanText.length; i++) {
+          const ch = cleanText[i];
+          if (inQuotes) {
+            if (ch === '"' && cleanText[i + 1] === '"') { field += '"'; i++; }
+            else if (ch === '"') inQuotes = false;
+            else field += ch;
+          } else if (ch === '"') inQuotes = true;
+          else if (ch === ',') { row.push(field); field = ''; }
+          else if (ch === '\r' || ch === '\n') {
+            if (ch === '\r' && cleanText[i + 1] === '\n') i++;
+            row.push(field);
+            if (row.some((c) => c.trim() !== '')) rows.push(row);
+            row = [];
+            field = '';
+          } else field += ch;
+        }
+        if (field.length > 0 || row.length > 0) {
+          row.push(field);
+          if (row.some((c) => c.trim() !== '')) rows.push(row);
+        }
+        const header = (rows[0] || []).map((c) => c.trim().toLowerCase());
+        const keyIdx = header.indexOf('key') !== -1 ? header.indexOf('key') : 1;
+        const valIdx = header.indexOf('value') !== -1 ? header.indexOf('value') : 4;
+        const kv = new Map();
+        for (let i = 1; i < rows.length; i++) {
+          const k = (rows[i][keyIdx] || '').trim();
+          if (k) kv.set(k, (rows[i][valIdx] ?? '').trim());
+        }
+        const pNum = (v, fb = 0) => {
+          const n = Number(String(v ?? '').replace(/[$¥￥€£,_\sA-Za-z]/g, ''));
+          return Number.isFinite(n) && String(v ?? '').trim() !== '' ? n : fb;
+        };
+        const pRate = (v, fb = 0) => {
+          const s = String(v ?? '').trim();
+          if (!s) return fb;
+          if (s.endsWith('%')) return pNum(s.slice(0, -1), fb * 100) / 100;
+          const n = pNum(s, fb);
+          return n > 1 ? n / 100 : n;
+        };
+        const debtMap = new Map();
+        for (const [k, v] of kv.entries()) {
+          const m = /^debt\.(\d+)\.(name|balance|apr)$/i.exec(k);
+          if (!m) continue;
+          const id = Number(m[1]);
+          if (!debtMap.has(id)) debtMap.set(id, { name: `Debt ${id}`, balance: 0, apr: 0 });
+          const d = debtMap.get(id);
+          if (m[2] === 'name' && v) d.name = v;
+          if (m[2] === 'balance') d.balance = pNum(v, 0);
+          if (m[2] === 'apr') d.apr = pRate(v, 0);
+        }
+        return {
+          ...deepClone(BLANK_DEFAULT),
+          name: kv.get('name') || 'Imported CSV',
+          currency: (kv.get('currency') || 'USD').toUpperCase(),
+          takeHomeMonthly: pNum(kv.get('takeHomeMonthly'), 0),
+          actualSpendingMonthly: pNum(kv.get('actualSpendingMonthly'), 1),
+          preTaxRetirementMonthly: pNum(kv.get('preTaxRetirementMonthly'), 0),
+          assets: {
+            cashReachableWithin7Days: pNum(kv.get('assets.cashReachableWithin7Days'), 0),
+            taxableInvestments: pNum(kv.get('assets.taxableInvestments'), 0),
+            lockedRetirement: pNum(kv.get('assets.lockedRetirement'), 0),
+            otherSellableAssetsResale: pNum(kv.get('assets.otherSellableAssetsResale'), 0),
+          },
+          debts: [...debtMap.entries()].sort((a, b) => a[0] - b[0]).map(([, d]) => d).filter((d) => d.balance > 0),
+          positions: {
+            largestSingleStockValue: pNum(kv.get('positions.largestSingleStockValue'), 0),
+            employerStockValue: pNum(kv.get('positions.employerStockValue'), 0),
+            usesMarginOrUnfamiliarOptions: ['true', 'yes', 'y', '1', '是'].includes(String(kv.get('positions.usesMarginOrUnfamiliarOptions') || '').toLowerCase()),
+            nearTermCashInStocks5Yr: pNum(kv.get('positions.nearTermCashInStocks5Yr'), 0),
+          },
+          targets: {
+            yearsOfFreedom: pNum(kv.get('targets.yearsOfFreedom'), 10),
+            runwayMonthsTarget: pNum(kv.get('targets.runwayMonthsTarget'), 3),
+            highInterestDebtThresholdApr: pRate(kv.get('targets.highInterestDebtThresholdApr'), 0.10),
+            maxSingleStockOverallPct: pRate(kv.get('targets.maxSingleStockOverallPct'), 0.10),
+            sleeveCapPct: pRate(kv.get('targets.sleeveCapPct'), 0.15),
+            sleeveSinglePickCapPct: pRate(kv.get('targets.sleeveSinglePickCapPct'), 0.05),
+          },
+          mirrorAnswers: {
+            beatIndex3YrAfterCosts: pNum(kv.get('mirrorAnswers.beatIndex3YrAfterCosts'), 0),
+            lastBigDropAction: pNum(kv.get('mirrorAnswers.lastBigDropAction'), 1),
+            hoursPerWeekStudyingBusinesses: pNum(kv.get('mirrorAnswers.hoursPerWeekStudyingBusinesses'), 0),
+            oneSentenceSellReasonForAll: pNum(kv.get('mirrorAnswers.oneSentenceSellReasonForAll'), 0),
+            explainEconomicsAndMoat: pNum(kv.get('mirrorAnswers.explainEconomicsAndMoat'), 0),
+            priceCheckFrequency: pNum(kv.get('mirrorAnswers.priceCheckFrequency'), 1),
+          },
+        };
+      }
+
+      // Tabs
+      function switchTab(tabId) {
+        document.querySelectorAll('.tab-btn').forEach((b) => {
+          const active = b.getAttribute('data-tab') === tabId;
+          b.classList.toggle('active', active);
+          b.setAttribute('aria-selected', String(active));
+        });
+        document.querySelectorAll('.tab-panel').forEach((p) => {
+          p.classList.toggle('active', p.id === `panel-${tabId}`);
+        });
+      }
+
+      // Event bindings
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab')));
+      });
+
+      document.getElementById('langZhBtn').addEventListener('click', () => { lang = 'zh'; applyLanguage(); });
+      document.getElementById('langEnBtn').addEventListener('click', () => { lang = 'en'; applyLanguage(); });
+
+      document.getElementById('btnLoadAlex').addEventListener('click', () => {
+        state = deepClone(ALEX_DEFAULT);
+        syncInputsFromState();
+        recomputeAll();
+        showToast(lang === 'zh' ? '已载入 Alex 基准示例' : 'Loaded Alex benchmark');
+      });
+
+      document.getElementById('btnResetBlank').addEventListener('click', () => {
+        state = deepClone(BLANK_DEFAULT);
+        syncInputsFromState();
+        recomputeAll();
+        showToast(lang === 'zh' ? '已重置为空白工作簿' : 'Reset to blank workbook');
+      });
+
+      document.getElementById('btnPrint').addEventListener('click', () => window.print());
+
+      // Numeric & text field bindings
+      const bindInput = (id, handler) => {
+        const el = document.getElementById(id);
+        el.addEventListener('input', () => { handler(el.value); recomputeAll(); });
+        el.addEventListener('change', () => { handler(el.value); recomputeAll(); });
+      };
+
+      bindInput('in-name', (v) => { state.name = v; });
+      bindInput('in-currency', (v) => { state.currency = v; });
+      bindInput('in-takeHome', (v) => { state.takeHomeMonthly = Number(v || 0); });
+      bindInput('in-spend', (v) => { state.actualSpendingMonthly = Math.max(1, Number(v || 1)); });
+      bindInput('in-yearsFreedom', (v) => { state.targets.yearsOfFreedom = Math.max(1, Number(v || 1)); });
+      bindInput('in-runwayTarget', (v) => { state.targets.runwayMonthsTarget = Math.max(1, Number(v || 1)); });
+
+      bindInput('in-cash', (v) => { state.assets.cashReachableWithin7Days = Number(v || 0); });
+      bindInput('in-taxable', (v) => { state.assets.taxableInvestments = Number(v || 0); });
+      bindInput('in-locked', (v) => { state.assets.lockedRetirement = Number(v || 0); });
+      bindInput('in-other', (v) => { state.assets.otherSellableAssetsResale = Number(v || 0); });
+
+      bindInput('in-largestStock', (v) => { state.positions.largestSingleStockValue = Number(v || 0); });
+      bindInput('in-employerStock', (v) => { state.positions.employerStockValue = Number(v || 0); });
+      bindInput('in-nearTerm', (v) => { state.positions.nearTermCashInStocks5Yr = Number(v || 0); });
+      bindInput('in-sleevePct', (v) => { state.targets.sleeveCapPct = Math.max(0, Number(v || 0)) / 100; });
+      bindInput('in-singlePct', (v) => { state.targets.sleeveSinglePickCapPct = Math.max(0, Number(v || 0)) / 100; });
+      bindInput('in-forcedRisk', (v) => { state.forcedSaleRisk = v; });
+
+      bindInput('card-ticker', (v) => { state.decisionCard = state.decisionCard || {}; state.decisionCard.ticker = v; });
+      bindInput('card-moat', (v) => { state.decisionCard = state.decisionCard || {}; state.decisionCard.moat = v; });
+      bindInput('card-bear', (v) => { state.decisionCard = state.decisionCard || {}; state.decisionCard.bear = v; });
+      bindInput('card-sell', (v) => { state.decisionCard = state.decisionCard || {}; state.decisionCard.sell = v; });
+      bindInput('in-crashLetter', (v) => { state.crashLetterCustom = v; });
+
+      document.getElementById('marginNoBtn').addEventListener('click', () => {
+        state.positions.usesMarginOrUnfamiliarOptions = false;
+        recomputeAll();
+      });
+      document.getElementById('marginYesBtn').addEventListener('click', () => {
+        state.positions.usesMarginOrUnfamiliarOptions = true;
+        recomputeAll();
+      });
+
+      document.getElementById('btnAddDebt').addEventListener('click', () => {
+        state.debts.push({ name: lang === 'zh' ? '新增负债' : 'New Debt', balance: 0, apr: 0.05 });
+        renderDebtsTable();
+        recomputeAll();
+      });
+
+      document.getElementById('debtsBody').addEventListener('input', (e) => {
+        const el = e.target;
+        const idx = el.getAttribute('data-debt-idx');
+        const field = el.getAttribute('data-debt-field');
+        if (idx === null || !field) return;
+        const d = state.debts[Number(idx)];
+        if (!d) return;
+        if (field === 'name') d.name = el.value;
+        else if (field === 'balance') d.balance = Number(el.value || 0);
+        else if (field === 'aprPct') {
+          d.apr = Number(el.value || 0) / 100;
+          const tagEl = el.closest('tr').querySelector('.tag');
+          const isHigh = d.apr >= Number(state.targets.highInterestDebtThresholdApr ?? 0.10) && d.balance > 0;
+          tagEl.className = `tag ${isHigh ? 'tag-alert' : 'tag-muted'}`;
+          tagEl.textContent = isHigh ? (lang === 'zh' ? '高息红灯' : 'HIGH APR') : (lang === 'zh' ? '低息' : 'Normal');
+        }
+        recomputeAll();
+      });
+
+      document.getElementById('debtsBody').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-del-debt]');
+        if (!btn) return;
+        state.debts.splice(Number(btn.getAttribute('data-del-debt')), 1);
+        renderDebtsTable();
+        recomputeAll();
+      });
+
+      document.getElementById('mirrorBody').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-mirror-key]');
+        if (!btn) return;
+        state.mirrorAnswers[btn.getAttribute('data-mirror-key')] = Number(btn.getAttribute('data-mirror-val'));
+        renderMirrorTable();
+        recomputeAll();
+      });
+
+      ['val-entryPe', 'val-exitPe', 'val-years', 'val-targetCagr', 'val-expectedEps'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', renderValuation);
+      });
+
+      document.getElementById('btnCompanyX').addEventListener('click', () => {
+        document.getElementById('val-entryPe').value = 50;
+        document.getElementById('val-exitPe').value = 20;
+        document.getElementById('val-years').value = 10;
+        document.getElementById('val-targetCagr').value = 10;
+        document.getElementById('val-expectedEps').value = 12;
+        renderValuation();
+      });
+
+      document.getElementById('btnResetLetter').addEventListener('click', () => {
+        state.crashLetterCustom = '';
+        recomputeAll();
+        showToast(lang === 'zh' ? '已按最新测算更新暴跌信' : 'Regenerated Crash Letter');
+      });
+
+      document.getElementById('btnCopyMd').addEventListener('click', async () => {
+        const md = buildMarkdownForAi();
+        try {
+          await navigator.clipboard.writeText(md);
+          showToast(lang === 'zh' ? '已复制 Markdown 表格，直接粘贴给 AI 即可' : 'Copied Markdown tables to clipboard');
+        } catch (_) {
+          const ta = document.createElement('textarea');
+          ta.value = md;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast(lang === 'zh' ? '已复制 Markdown 表格，直接粘贴给 AI 即可' : 'Copied Markdown tables');
+        }
+      });
+
+      document.getElementById('btnExportJson').addEventListener('click', exportProfileJson);
+
+      document.getElementById('btnImportFile').addEventListener('click', () => {
+        document.getElementById('importFileInput').click();
+      });
+
+      document.getElementById('importFileInput').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const text = String(reader.result || '').replace(/^\uFEFF/, '');
+            const imported = text.trimStart().startsWith('{')
+              ? { ...deepClone(BLANK_DEFAULT), ...JSON.parse(text) }
+              : parseImportedCsv(text);
+            state = imported;
+            syncInputsFromState();
+            recomputeAll();
+            showToast(lang === 'zh' ? `已导入 ${file.name}` : `Imported ${file.name}`);
+          } catch (err) {
+            showToast(`Import error: ${err.message}`);
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      // Deterministic helper for automated visual inspection (0..3 tabs ZH, 4 = Tab 1 EN, 5 = Tab 1 Debts scroll)
+      window.renderAt = (t) => {
+        const n = Math.floor(Number(t || 0));
+        if (n === 4) {
+          lang = 'en';
+          applyLanguage();
+          switchTab('balance');
+          window.scrollTo(0, 0);
+          return;
+        }
+        if (n === 5) {
+          lang = 'zh';
+          applyLanguage();
+          switchTab('balance');
+          window.scrollTo(0, 520);
+          return;
+        }
+        lang = 'zh';
+        applyLanguage();
+        const tabs = ['balance', 'audit', 'valuation', 'manual'];
+        const idx = Math.min(tabs.length - 1, Math.max(0, n));
+        switchTab(tabs[idx]);
+        window.scrollTo(0, 0);
+      };
+
+      // Boot
+      syncInputsFromState();
+      applyLanguage();
+    })();
+  </script>
+</body>
+</html>
